@@ -1,0 +1,73 @@
+/* 전체 배경 및 폰트 설정 */
+body {
+    background-color: #f5f7fa;
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+/* 로그인 그룹 박스 */
+.login-group {
+    background-color: #ffffff;
+    padding: 40px 32px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+/* 제목 */
+.login-group h2 {
+    margin-bottom: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #222;
+}
+
+/* 설명 문구 */
+.login-group p {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+/* input 필드 */
+.login-group input {
+    width: 100%;
+    padding: 14px 12px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    background-color: #fafafa;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.login-group input:focus {
+    border-color: #333;
+    background-color: #fff;
+    outline: none;
+}
+
+/* 로그인 버튼 */
+.btn-login {
+    width: 100%;
+    padding: 14px 0;
+    background-color: #222;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+/*화면 색*/
+.btn-login:hover {
+    background-color: #444;
+}

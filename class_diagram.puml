@@ -1,0 +1,273 @@
+@startuml
+' STYLE START
+skinparam defaultFontName "맑은 고딕"
+skinparam shadowing false
+skinparam class {
+    BackgroundColor PaleTurquoise
+    BorderColor RoyalBlue
+    ArrowColor RoyalBlue
+}
+skinparam package {
+    BackgroundColor LightBlue
+    BorderColor RoyalBlue
+}
+' STYLE END
+
+interface editor.action.Action
+
+package editor.action.admin {
+    class AdminHomeAction implements editor.action.Action
+    class AdminLoginAction implements editor.action.Action
+    class AdminManageAction implements editor.action.Action
+    class Admin_coupon_policyAction implements editor.action.Action
+    class Admin_coupon_policyDeleteAction implements editor.action.Action
+    class Admin_coupon_policyInsertAction implements editor.action.Action
+    class Admin_coupon_policySearchAction implements editor.action.Action
+    class Admin_coupon_policyUpdateAction implements editor.action.Action
+    class AjaxAdminCheckAction implements editor.action.Action
+    class AjaxAdminInsertAction implements editor.action.Action
+    class AjaxAdminUpdateAction implements editor.action.Action
+    class AjaxMemberCheckAction implements editor.action.Action
+    class AjaxMemberInsertAction implements editor.action.Action
+    class AjaxMemberUpdateAction implements editor.action.Action
+    class AjaxMemoLoadAction implements editor.action.Action
+    class AjaxMemoLoadAdAction implements editor.action.Action
+    class AjaxMemoSaveAction implements editor.action.Action
+    class AjaxMemoSaveAdAction implements editor.action.Action
+    class DeleteAdminAction implements editor.action.Action
+    class DeleteMembersAction implements editor.action.Action
+    class DeletedMemberManageAction implements editor.action.Action
+    class MemberManageAction implements editor.action.Action
+    class ShowAdminLoginAction implements editor.action.Action
+    class UpdateOnetoAction implements editor.action.Action
+    class onetomanageAction implements editor.action.Action
+    class reOneToAction implements editor.action.Action
+}
+
+package editor.action.admin.board {
+    class AdminNoticeDetailAction implements editor.action.Action
+    class AdminReBoradAction implements editor.action.Action
+    class Admin_boardAction implements editor.action.Action
+    class AdminaddnoticeAction implements editor.action.Action
+    class AjaxNoticeSearchAction implements editor.action.Action
+    class delNoticeAction implements editor.action.Action
+}
+
+package editor.action.admin.faq {
+    class delfaqAction implements editor.action.Action
+    class faqWriteAction implements editor.action.Action
+    class faqdetailAction implements editor.action.Action
+    class faqmanageAction implements editor.action.Action
+    class refaqAction implements editor.action.Action
+}
+
+package editor.action.category {
+    class CategoryAction implements editor.action.Action
+    class Ct_lowerpdAction implements editor.action.Action
+    class Ct_productsAction implements editor.action.Action
+    class GetSubCategoriesAction implements editor.action.Action
+}
+
+package editor.action.customer {
+    class AddCartAction implements editor.action.Action
+    class BuyProductPageAction implements editor.action.Action
+    class CartAction implements editor.action.Action
+    class CartListgoCheckoutAction implements editor.action.Action
+    class CartUpdateAction implements editor.action.Action
+    class CheckOutAction implements editor.action.Action
+    class ColorsBySizeAction implements editor.action.Action
+    class DeleteCartAction implements editor.action.Action
+    class GetAllpdAction implements editor.action.Action
+    class GetBestSellerProductsAction implements editor.action.Action
+    class GetProductDetailsAction implements editor.action.Action
+    class MainPageAction implements editor.action.Action
+    class MoveLoginAction implements editor.action.Action
+    class NoticeAction implements editor.action.Action
+    class OrderConfirmationAction implements editor.action.Action
+    class PaymentCompleteAction implements editor.action.Action
+    class ProductDetailAction implements editor.action.Action
+    class QnaWriteAction implements editor.action.Action
+    class SearchProductAction implements editor.action.Action
+    class StockByOptionAction implements editor.action.Action
+    class StyleAction implements editor.action.Action
+    class ToggleWishAction implements editor.action.Action
+    class faqlistAction implements editor.action.Action
+}
+
+package editor.action.customer.Login {
+    class GoLoginAction implements editor.action.Action
+    class IdCheckAction implements editor.action.Action
+    class KakaoLoginAction implements editor.action.Action
+    class KakaoLoginStartAction implements editor.action.Action
+    class LoginAction implements editor.action.Action
+    class LogoutAction implements editor.action.Action
+    class MemberJoinAction implements editor.action.Action
+    class NaverLoginAction implements editor.action.Action
+    class NaverLoginStartAction implements editor.action.Action
+}
+
+package editor.action.customer.account {
+    class FindAccountApiAction implements editor.action.Action
+    class FindAccountPageAction implements editor.action.Action
+    class ResetPwAction implements editor.action.Action
+    class ResetPwFormAction implements editor.action.Action
+    class ResetPwSubmitAction implements editor.action.Action
+}
+
+package editor.action.customer.mypage {
+    class CheckCodeAction implements editor.action.Action
+    class DeleteReviewAction implements editor.action.Action
+    class EditAddressAction implements editor.action.Action
+    class EditQnAAction implements editor.action.Action
+    class EditQnAPageAction implements editor.action.Action
+    class EditReviewAction implements editor.action.Action
+    class InsertAddressAction implements editor.action.Action
+    class MyAddressAction implements editor.action.Action
+    class MyCouponAction implements editor.action.Action
+    class MyOrdersAction implements editor.action.Action
+    class MyPageAction implements editor.action.Action
+    class MyPageEditAction implements editor.action.Action
+    class MyQnAAction implements editor.action.Action
+    class MyReviewAction implements editor.action.Action
+    class OrderConfirmAction implements editor.action.Action
+    class PurchaseListAction implements editor.action.Action
+    class RemoveAddressAction implements editor.action.Action
+    class RemoveQnAAction implements editor.action.Action
+    class SendMailAction implements editor.action.Action
+    class StyleReviewEditAction implements editor.action.Action
+    class StyleReviewFormAction implements editor.action.Action
+    class StyleReviewSubmitAction implements editor.action.Action
+    class StyleReviewUpdateAction implements editor.action.Action
+    class SubmitReviewAction implements editor.action.Action
+    class UpdateReviewAction implements editor.action.Action
+    class UploadReviewImgAction implements editor.action.Action
+    class WishListAction implements editor.action.Action
+    class WishRemoveAction implements editor.action.Action
+    class WithDrawAction implements editor.action.Action
+    class WriteReviewAction implements editor.action.Action
+}
+
+package editor.action.customer.onetoone {
+    class addonetoAction implements editor.action.Action
+    class goOneToOneAction implements editor.action.Action
+    class to1itemAction implements editor.action.Action
+}
+
+package editor.action.seller {
+    class AddReplyAction implements editor.action.Action
+    class OrderCommAction implements editor.action.Action
+    class OrderDetailAction implements editor.action.Action
+    class OrderManageAction implements editor.action.Action
+    class OrderViewAction implements editor.action.Action
+    class SaveImgAction implements editor.action.Action
+    class SellerDashboardAction implements editor.action.Action
+    class SellerProductDetailAction implements editor.action.Action
+    class SellerProductRewriteAction implements editor.action.Action
+    class SellerProductViewAction implements editor.action.Action
+    class SellerProductWriteAction implements editor.action.Action
+    class UpdateRecommAction implements editor.action.Action
+}
+
+package editor.control {
+    class Controller
+}
+
+package editor.dao {
+    class AddrDAO
+    class AdminDAO
+    class BanDAO
+    class BoardDAO
+    class CP_policyDAO
+    class CartDAO
+    class CategoryDAO
+    class CommDAO
+    class CouponDAO
+    class MailDAO
+    class MembersDAO
+    class MembersPointDAO
+    class MemoDAO
+    class MyPageDAO
+    class OrdersDAO
+    class OrdersItemDAO
+    class PasswordResetDAO
+    class PopularSearchDAO
+    class ProductsDAO
+    class RecentSearchDAO
+    class RecommDAO
+    class StockDAO
+    class WishDAO
+    class WishlistDAO
+}
+
+package editor.filter {
+    class AdminAuthFilter
+    class StaticImageServlet
+    class Utf8Filter
+}
+
+package editor.job {
+    class DeleteExpiredCouponsJob
+    class IssueBirthdayCouponsJob
+}
+
+package editor.util {
+    class JdbcDriverCleanupListener
+    class Mailer
+    class Paging
+    class Passwords
+    class QuartzInitListener
+    class TokenUtil
+}
+
+package mybatis.dto {
+    class BuyerDTO
+    class OrderItemSummaryDTO
+    class OrderResultVO
+}
+
+package mybatis.service {
+    class FactoryService
+}
+
+package mybatis.vo {
+    class AddrVO
+    class AdminVO
+    class BanVO
+    class BoardVO
+    class BoardWithAdminVO
+    class CP_policyVO
+    class CartVO
+    class CategoryVO
+    class CommExtVO
+    class CommVO
+    class CommWithProductVO
+    class CouponVO
+    class MembersVO
+    class MemoVO
+    class MyCartVO
+    class MyCouponVO
+    class OrderSummaryVO
+    class OrdersItemVO
+    class OrdersVO
+    class PasswordResetTokenVO
+    class PopularSearchVO
+    class ProductsVO
+    class PurchaseListVO
+    class RecentSearchVO
+    class RecommVO
+    class StockVO
+    class WishListVO
+    class WishVO
+}
+
+editor.control.Controller --> editor.action.Action : "uses"
+editor.action.admin --> editor.dao
+editor.action.category --> editor.dao
+editor.action.customer --> editor.dao
+editor.action.seller --> editor.dao
+editor.dao --> mybatis.vo
+editor.dao --> mybatis.dto
+editor.dao --> mybatis.service
+editor.job --> editor.dao
+
+@enduml

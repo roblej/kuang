@@ -1,0 +1,170 @@
+/* 전체 컨테이너: 사이드바 + 메인 영역을 flex로 배치 */
+.board-container {
+    display: flex;                              /* 좌우로 나란히 배치 */
+    font-family: 'Noto Sans KR', sans-serif;    /* 본문 폰트 설정 */
+    background-color: #f5f6f7;
+    min-height: 100vh;                          /* 화면 높이만큼 최소 높이 */
+}
+
+/* === 사이드바 스타일 === */
+.board-sidebar {
+    width: 230px;
+    background-color: #fff;
+    padding: 20px;
+    border-right: 1px solid #ddd;                   /* 우측 경계선 */
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);      /* 그림자 */
+}
+
+/* 사이드바 제목 */
+.board-sidebar h3 {
+    font-size: 15px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+/* 사이드바 그룹 리스트 기본 스타일 */
+.group-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.group-list li {
+    padding: 8px 0;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.group-list li a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+/* 메인 콘텐츠 영역: 툴바 + 테이블 등을 세로로 배치 */
+.board-main {
+    display: flex;
+    flex-direction: column;     /* 위에서 아래 순으로 쌓기 */
+    gap: 10px;                  /* 요소 간 간격 */
+    flex: 1;                    /* 남은 가로 공간 채우기 */
+    padding: 30px;
+}
+
+/* 툴바: 검색 폼 과 사용자 액션 버튼 배치 */
+.board-toolbar {
+    display: flex;             /* 가로 배치 */
+    justify-content: space-between; /* 양 끝 정렬 */
+    align-items: flex-start;   /* 위쪽 기준 정렬 */
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+/* 검색 폼 내부: select, input, button 가로 정렬 */
+.board-toolbar form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 검색 옵션 박스 (select) 스타일 */
+.board-toolbar select {
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    /*appearance: none;  기본 화살표 제거 */
+    cursor: pointer;
+}
+
+/* select 내부 옵션 텍스트 스타일 */
+.board-toolbar select option {
+    padding: 4px 10px;
+    font-size: 14px;
+    color: #333;
+    background-color: #fff;
+}
+
+/* 검색어 입력창 스타일 */
+.board-toolbar input[type="text"] {
+    width: 220px;
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* 검색 버튼 스타일 */
+.board-toolbar .search-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* 사용자 추가 및 삭제 버튼들 */
+.board-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.board-actions button {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    background-color: #6c757d;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* 테이블 래퍼: 내용이 넘칠 때 스크롤 처리 */
+.board-table-wrapper {
+    width: 100%;
+    overflow-x: auto;          /* 가로 스크롤 */
+}
+
+/* 테이블 본체 */
+.board-table {
+    width: 100%;
+    min-width: 900px;          /* 최소 가로폭 확보 */
+    border-collapse: collapse;  /* 셀 경계선 합침 */
+    background-color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 헤더 배경색 */
+.board-table thead {
+    background-color: #f1f3f5;
+}
+
+/* 칸 공통 스타일 텍스트 넘치면 ellipsis해버림 */
+.board-table th,
+.board-table td {
+    padding: 12px;
+    border: 1px solid #dee2e6;
+    text-align: center;
+    font-size: 14px;
+    white-space: nowrap;       /* 줄바꿈 금지 */
+    overflow: hidden;          /* 넘친 텍스트 숨김 */
+    text-overflow: ellipsis;   /* 말줄임표 */
+}
+
+/* 메모 아이콘 스타일 */
+.memo-icon {
+    cursor: pointer;
+    font-size: 16px;
+    color: #007bff;
+}
+
+/* 테이블 내 버튼 스타일 */
+.board-table button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+}

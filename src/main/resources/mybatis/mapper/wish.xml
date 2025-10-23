@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="wish">
+    <select id="list" resultType="mybatis.vo.MembersVO" parameterType="String">
+
+    </select>
+    <!-- 회원의 위시리스트 불러오기 -->
+<!--    상품인덱스로 하는게 아니라 wi_Idx로해야함-->
+<!--    pd_idx, pd_name, pd_price, pd_ct_lower, pd_img_url, pd_zzim, pd_snapshot, pd_text, pd_brand_name, pd_date-->
+    <select id="getlist" resultType="mybatis.vo.WishListVO" parameterType="String">
+        SELECT p.pd_name, p.pd_price, p.pd_brand_name, p.pd_img_url, w.wi_idx, w.wi_pd_idx, w.wi_mb_idx
+        FROM products p
+        INNER JOIN wishlist w ON w.wi_pd_idx = p.pd_idx
+        WHERE w.wi_mb_idx = #{value}
+        ORDER BY w.wi_idx DESC;
+    </select>
+
+    <delete id="remove" parameterType="String">
+        DELETE FROM wishlist
+        WHERE wi_idx = #{value}
+    </delete>
+
+    <select id="selectWish" parameterType="map" resultType="int">
+        select COUNT(wi_idx)
+        from wishlist
+        where
+        wi_pd_idx = #{wi_pd_idx}
+        and
+        wi_mb_idx = #{wi_mb_idx}
+    </select>
+
+    <insert id="insertWish" parameterType="map">
+        INSERT INTO wishlist (wi_pd_idx, wi_mb_idx)
+        VALUES (#{wi_pd_idx}, #{wi_mb_idx})
+    </insert>
+
+    <delete id="deleteWish" parameterType="map">
+        DELETE FROM wishlist
+        where
+        wi_pd_idx = #{wi_pd_idx}
+        and
+        wi_mb_idx = #{wi_mb_idx}
+    </delete>
+
+    <select id="isWished" parameterType="java.util.Map" resultType="int">
+        SELECT COUNT(*)
+        FROM wishlist
+        WHERE wi_mb_idx = #{wi_mb_idx} AND wi_pd_idx = #{wi_pd_idx}
+        </select>
+
+<!--    상품 찜 +1-->
+    <update id="incProductZzim" parameterType="string">
+        UPDATE products
+        SET pd_zzim = pd_zzim + 1
+        WHERE pd_idx = #{value}
+    </update>
+
+<!--  상품 찜 -1음수 방지-->
+    <update id="decProductZzim" parameterType="string">
+        UPDATE products
+        SET pd_zzim = GREATEST(pd_zzim - 1, 0)
+        WHERE pd_idx = #{value}
+    </update>
+<!--최신 찜수 조회용 필요하면 쓰고-->
+    <select id="getProductZzim" parameterType="string" resultType="int">
+        SELECT pd_zzim
+        FROM products
+        WHERE pd_idx = #{value}
+    </select>
+</mapper>

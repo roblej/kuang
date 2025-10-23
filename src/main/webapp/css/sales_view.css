@@ -1,0 +1,74 @@
+/* sales_view.css */
+
+.sales-container {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+}
+
+.date-selector {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.date-selector select, .date-selector button {
+    padding: 8px 12px;
+    margin-right: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.date-selector button {
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+}
+
+.date-selector button:hover {
+    background-color: #45a049;
+}
+
+.table-container {
+    height: 600px;
+    overflow-y: auto;
+}
+
+#sales-data table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#sales-data thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f2f2f2;
+    z-index: 1;
+    border-top: 1px solid #ddd;
+}
+
+#sales-data tfoot td {
+    position: sticky;
+    bottom: 0;
+    background-color: #f2f2f2;
+    z-index: 1;
+    border-bottom: 1px solid #ddd;
+}
+#sales-data tfoot tr{
+}
+
+
+#sales-data th, #sales-data td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+#sales-data tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+#sales-data tbody tr:hover {
+    background-color: #f1f1f1;
+}

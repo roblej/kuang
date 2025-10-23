@@ -1,0 +1,166 @@
+.coupon-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.left-search {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.right-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.search-select,
+.search-input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* 모든 버튼 공통 스타일 */
+.btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    color: #fff; /* 글자색 흰색으로 통일 */
+    background-color: #546E7A; /* 회색 톤 통일 */
+}
+
+
+.btn-create {
+    background-color: #26a69a;
+}
+
+/* 삭제 버튼 */
+.btn-delete {
+    background-color: #ef5350;
+}
+
+/* 전체보기 버튼 */
+.btn-all {
+    background-color: #78909c;
+}
+
+
+
+.coupon-table-wrapper {
+    width: 100%;
+    min-width: 800px;
+    overflow-x: auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+}
+
+.coupon-table {
+    width: 100%;
+    min-width: 900px;  /* ← 테이블 넓이 고정 */
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.coupon-table th, .coupon-table td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+.coupon-table th {
+    background-color: #f1f3f4;
+    color: #333;
+    font-weight: bold;
+}
+
+/*=======================하단의 페이지 css=======================*/
+/* 전체 wrapper: 하단 중앙 배치 */
+.pagination-wrapper {
+    position: fixed;       /* 하단 고정 */
+    bottom: 0px;
+    left: 120px;
+    width: 100%;
+    background-color: #f5f6f7;  /* */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 0;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05); /* 위쪽 그림자 */
+    z-index: 1000;         /* 다른 요소보다 위에 보이도록 */
+}
+
+/* 내부 컨테이너 페이징 번호와 이동폼임*/
+.pagination-container {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+/* 페이지 번호 버튼  */
+.pagination {
+    list-style: none;
+    display: flex;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination li a {
+    display: block;
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.pagination li a:hover {
+    background-color: #f0f0f0;
+}
+
+.pagination li.active a {
+    background-color: #1a3e6d;
+    color: white;
+    font-weight: bold;
+    border-color: #1a3e6d;
+}
+
+/* 페이지 이동 form */
+.goto-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.goto-form input[type="number"] {
+    width: 50px;
+    padding: 4px 6px;
+    font-size: 13px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.goto-form button {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    background-color: #1a3e6d;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.goto-form button:hover {
+    background-color: #16365e;
+}

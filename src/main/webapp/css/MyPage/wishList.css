@@ -1,0 +1,51 @@
+.container {
+    display: flex;
+}
+.main {
+    flex: 1;
+    padding: 20px;
+}
+#wish_item {
+    background-color: #fff;
+    border-bottom: 1px solid #ebebeb;
+    padding: 16px 0;
+    position: relative;
+}
+.first-container{
+    display: flex;
+    align-items: center; /* 세로 중앙 정렬 */
+    gap: 10px;           /* 요소 간 간격 */
+    position: relative;  /* 자식 absolute 기준점 */
+    cursor: pointer;
+}
+.left-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.right-info {
+    position: absolute;
+    top: 50%;                 /* 부모 높이의 절반 위치 */
+    right: 0;
+    transform: translateY(-50%); /* 세로 중앙 정렬 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-right: 2px;
+}
+.center-info{
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* 세로 중앙 정렬 */
+    height: 88px; /* 이미지 높이와 맞춤 */
+}
+.button{
+    /*position: absolute;*/
+    /*right: 0;*/
+    /*align-items: center;  !* 세로 중앙 정렬 *!*/
+    cursor:pointer;
+    width: 30px;
+    height: 30px;
+}

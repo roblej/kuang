@@ -1,0 +1,195 @@
+.style-container {
+    width: 80%;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.style-grid {
+    /* Masonry.js가 레이아웃을 처리하므로 CSS Columns 속성 제거 */
+}
+
+.style-item {
+    /* column-break-inside: avoid; */ /* 아이템이 열 중간에 잘리지 않도록 (선택 사항) */
+    margin-bottom: 20px; /* 아이템 하단 간격 */
+    margin-left: 10px;
+    /* display: inline-block; */ /* Masonry가 처리하므로 주석 처리 */
+    /* width: 100%; */ /* Masonry가 처리하므로 주석 처리 */
+    border: 1px solid #eee;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.style-header {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+.profile-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.username {
+    font-weight: bold;
+}
+
+.style-img {
+    width: 100%;
+    height: auto;
+}
+
+.style-content {
+    margin: 10px;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* 표시할 줄 수 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 모달 관련 CSS */
+.modal {
+    display: none; /* 기본적으로 숨김 */
+    position: fixed; /* 화면 전체를 덮음 */
+    z-index: 999; /* 다른 요소 위에 표시 */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    /*overflow: auto; !* 내용이 넘칠 경우 스크롤 *!*/
+    background-color: rgba(0,0,0,0.4); /* 반투명 배경 */
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 3% auto; /* 화면 중앙에 위치 */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%; /* 모달 너비 */
+    max-width: 600px; /* 최대 너비 */
+    max-height: 90vh; /* 모달 내용의 최대 높이 */
+    overflow-y: auto; /* 내용이 넘칠 경우 스크롤 */
+    border-radius: 10px;
+    position: relative;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: relative;
+    z-index: 99999;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 10px 0;
+    position: relative; /* Make it a positioning context for absolute buttons */
+}
+
+.modal-body img {
+    width: 100%;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+.modal-body h2 {
+    margin-top: 0;
+    color: #333;
+}
+
+.modal-body p {
+    color: #555;
+    line-height: 1.6;
+}
+.grid-item { width: 23%;}
+.grid{ width: 100%; justify-items: center;}
+
+#modalProductInfo {
+}
+
+#modalProductInfo a{
+    text-decoration: none;
+}
+
+/* Carousel Wrapper */
+.carousel-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 400px; /* Adjust as needed */
+    min-height: 300px; /* Fixed height for consistent button positioning */
+    margin: 0 auto 20px auto; /* Center and add bottom margin */
+    overflow: hidden;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Carousel Inner Container */
+.carousel-inner {
+    display: flex;
+    transition: transform 0.5s ease-in-out; /* Smooth transition for sliding */
+}
+
+/* Individual Carousel Image */
+.carousel-image {
+    width: 100%;
+    height: auto;
+    display: block; /* Ensure images take full width */
+    flex-shrink: 0; /* Prevent images from shrinking */
+    object-fit: contain; /* Ensure image fits within its container without cropping */
+    max-height: 400px; /* Limit height to prevent overly tall images */
+}
+
+/* Carousel Navigation Buttons */
+.carousel-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 24px;
+    z-index: 10;
+    border-radius: 50%; /* Make them round */
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s;
+}
+
+.carousel-button:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.carousel-button.prev {
+    left: 0;
+}
+
+.carousel-button.next {
+    right: 0;
+}

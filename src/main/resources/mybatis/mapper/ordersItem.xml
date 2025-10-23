@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ordersItem">
+    <select id="getOrderProducts" parameterType="map" resultType="mybatis.vo.OrdersItemVO">
+        SELECT *
+        FROM orders_item
+        WHERE oi_pd_idx
+        IN (SELECT pd_idx FROM products WHERE pd_brand_name = #{bname})
+        and oi_status = #{searchType}
+        ORDER BY oi_or_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+    <select id="getTotalCount" parameterType="map" resultType="INT">
+        Select COUNT(oi_or_idx)
+        FROM orders_item
+        WHERE oi_pd_idx
+        IN (SELECT pd_idx FROM products WHERE pd_brand_name = #{bname})
+        and oi_status = #{searchType}
+    </select>
+
+    <!-- 새로운 쿼리: 페이징된 고유한 주문 ID 목록 가져오기 -->
+    <select id="getPaginatedOrderIds" parameterType="map" resultType="String">
+        SELECT DISTINCT oi.oi_or_idx
+        FROM orders_item oi
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{bname}
+        <if test="searchType != null and searchType != 'all'">
+            AND oi.oi_status = #{searchType}
+        </if>
+        <if test="deli_status != null and deli_status != ''">
+            AND oi.oi_deli_status = #{deli_status}
+        </if>
+        ORDER BY oi.oi_or_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <!-- 새로운 쿼리: 고유한 주문 ID의 총 개수 가져오기 -->
+    <select id="getTotalDistinctOrderCount" parameterType="map" resultType="INT">
+        SELECT COUNT(DISTINCT oi.oi_or_idx)
+        FROM orders_item oi
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{bname}
+        <if test="searchType != null and searchType != 'all'">
+            AND oi.oi_status = #{searchType}
+        </if>
+        <if test="deli_status != null and deli_status != ''">
+            AND oi.oi_deli_status = #{deli_status}
+        </if>
+    </select>
+
+    <!-- 새로운 쿼리: 주어진 주문 ID 목록에 해당하는 모든 OrdersItemVO 가져오기 -->
+    <select id="getOrdersItemsByOrderIds" parameterType="java.util.List" resultType="mybatis.vo.OrdersItemVO">
+        SELECT *
+        FROM orders_item
+        WHERE oi_or_idx IN
+        <foreach item="item" index="index" collection="list" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        ORDER BY oi_or_idx DESC, oi_pd_idx ASC
+    </select>
+
+    <update id="updateDeliveryStatus" parameterType="map">
+        UPDATE orders_item oi
+        SET
+        <if test="oi_deli_num != null and oi_deli_num != ''">
+            oi_deli_num = #{oi_deli_num},
+        </if>
+        oi_deli_status = #{oi_deli_status}
+        WHERE
+        oi.oi_or_idx = #{oi_or_idx}
+        AND EXISTS (
+        SELECT 1
+        FROM products p
+        WHERE
+        p.pd_idx = oi.oi_pd_idx
+        AND p.pd_brand_name = #{pd_brand_name}
+        )
+    </update>
+    <update id="updateStatus" parameterType="map">
+        UPDATE orders_item oi
+        SET
+        oi_deli_num = #{oi_deli_num},
+        oi_status = #{oi_status}
+        WHERE
+        oi.oi_or_idx = #{oi_or_idx}
+        AND EXISTS (
+        SELECT 1
+        FROM products p
+        WHERE
+        p.pd_idx = oi.oi_pd_idx
+        AND p.pd_brand_name = #{pd_brand_name}
+        )
+    </update>
+
+    <select id="getTotalSales" parameterType="map" resultType="java.lang.Long">
+        SELECT SUM(oi.oi_size * p.pd_price)
+        FROM orders_item oi
+        JOIN orders o ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE oi.oi_status = 1
+        <if test="bname !=null and bname!=''">
+            AND p.pd_brand_name = #{bname}
+        </if>
+        <if test="startDate != null and startDate != '' and endDate != null and endDate != ''">
+            AND o.or_date BETWEEN #{startDate} AND #{endDate}
+        </if>
+    </select>
+    <select id="getDeliStatus" parameterType="Map" resultType="INT">
+        select COUNT(distinct oi_or_idx)
+        from orders_item oi
+        join products p ON oi.oi_pd_idx = p.pd_idx
+        where oi.oi_deli_status = #{status}
+        and p.pd_brand_name = #{bname}
+    </select>
+    <select id="soldCount" parameterType="String" resultType="int">
+    SELECT COALESCE(SUM(oi.oi_size), 0)
+    FROM orders_item oi
+    JOIN orders o ON o.or_idx = oi.oi_or_idx
+    WHERE oi.oi_pd_idx = #{pd_idx}
+    AND o.or_status = 1
+    </select>
+
+    <resultMap id="flatOrderItemResult" type="mybatis.vo.OrdersItemVO">
+        <id property="oi_idx" column="oi_idx"/>
+        <result property="oi_or_idx" column="oi_or_idx"/>
+        <result property="oi_pd_idx" column="oi_pd_idx"/>
+        <result property="oi_size" column="oi_size"/>
+        <result property="oi_color" column="oi_color"/>
+        <result property="oi_deli_status" column="oi_deli_status"/>
+        <result property="oi_deli_num" column="oi_deli_num"/>
+        <result property="oi_status" column="oi_status"/>
+        <result property="or_date" column="or_date"/>
+        <result property="pd_name" column="pd_name"/>
+        <result property="pd_brand_name" column="pd_brand_name"/>
+        <result property="pd_price" column="pd_price"/>
+        <result property="pd_img_url" column="pd_img_url"/>
+    </resultMap>
+
+    <select id="selectOrderedItemsWithDetails" parameterType="String" resultMap="flatOrderItemResult">
+        SELECT
+            oi.oi_idx,
+            oi.oi_or_idx,
+            oi.oi_pd_idx,
+            oi.oi_size,
+            oi.oi_color,
+            oi.oi_deli_status,
+            oi.oi_deli_num,
+            oi.oi_status,
+            o.or_date,
+            p.pd_img_url,
+            p.pd_price,
+            p.pd_name,
+            p.pd_brand_name
+        FROM
+            orders_item oi
+        INNER JOIN
+            orders o ON oi.oi_or_idx = o.or_idx
+        INNER JOIN
+            products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE
+            o.or_mb_idx = #{or_mb_idx}
+    </select>
+
+    <select id="getPdIdxByOiIdx" parameterType="String" resultType="String">
+        SELECT oi_pd_idx FROM orders_item WHERE oi_idx = #{oi_idx}
+    </select>
+
+</mapper>

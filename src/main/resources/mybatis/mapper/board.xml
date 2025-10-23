@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="board">
+    <!--관리자 공지사항 목록-->
+    <select id="g_list" resultType="mybatis.vo.BoardVO">
+        SELECT bd_idx, bd_subject, bd_ad_idx, bd_content, bd_img, bd_write_date FROM board
+        WHERE bd_category = #{bd_category}
+    </select>
+    <!-- 관리자모드 공지사항에서 검색을 위한 쿼리-->
+    <select id="search" resultType="mybatis.vo.BoardVO" parameterType="map">
+        SELECT * FROM board
+        WHERE
+        <choose>
+            <when test="type == 'bd_ad_idx'"> bd_ad_idx LIKE #{keyword} </when>
+            <when test="type == 'bd_subject'"> bd_subject LIKE #{keyword} </when>
+            <when test="type == 'bd_content'"> bd_content LIKE #{keyword} </when>
+            <when test="type == 'bd_write_date'"> bd_write_date LIKE #{keyword} </when>
+        </choose>
+        AND bd_category = #{bd_category}
+    </select>
+    <!--공지사항 추가-->
+    <insert id="add" parameterType="Map">
+        INSERT INTO board(bd_ad_idx, bd_subject, bd_content, bd_img, bd_write_date, bd_ip, bd_category)
+        VALUES(#{bd_ad_idx}, #{bd_subject}, #{bd_content}, #{bd_img}, NOW(), #{bd_ip}, 0)
+    </insert>
+
+    <!--공지사항 수정-->
+    <update id="update" parameterType="Map">
+        UPDATE board
+        <set>
+            bd_subject = #{bd_subject},
+            bd_content = #{bd_content},
+            bd_write_date = NOW(),
+            <if test="bd_img != null">
+                bd_img = #{bd_img},
+            </if>
+        </set>
+        WHERE bd_idx = #{bd_idx}
+    </update>
+
+    <!--공지 정보 가져오기-->
+    <select id="getNotice" resultType="mybatis.vo.BoardVO" parameterType="String">
+        select * from board where bd_idx = #{bd_idx}
+    </select>
+
+    <update id="delNotice" parameterType="list">
+        UPDATE board
+        SET bd_category = 9
+        WHERE bd_idx IN
+        <foreach item="bd_idx" collection="list" open="(" separator="," close=")">
+            #{bd_idx}
+        </foreach>
+    </update>
+
+    <!--총 공지사항 수 가져오기-->
+    <select id="totalCount" resultType="int" parameterType="int">
+        SELECT COUNT(*) FROM board
+        WHERE bd_category = 0
+    </select>
+    <select id="eventCount" resultType="int" parameterType="int">
+        SELECT COUNT(*) FROM board
+        WHERE bd_category = 1
+    </select>
+
+    <select id="PagedNotice" parameterType="map" resultType="mybatis.vo.BoardWithAdminVO">
+        SELECT
+        b.bd_idx,a.ad_name, b.bd_subject, b.bd_ad_idx, b.bd_content, b.bd_img, b.bd_write_date
+        FROM board b JOIN admin a ON b.bd_ad_idx = a.ad_idx
+        WHERE b.bd_category = 0
+        ORDER BY b.bd_write_date desc, b.bd_idx desc
+        LIMIT #{start}, #{pageSize}
+    </select>
+    <select id="PagedEvent" parameterType="map" resultType="mybatis.vo.BoardVO">
+        SELECT
+        bd_idx, bd_subject, bd_ad_idx, bd_content, bd_img, bd_write_date
+        FROM board
+        WHERE bd_category = 1
+        ORDER BY bd_write_date desc
+        LIMIT #{start}, #{pageSize}
+    </select>
+<!--   검색 결과 및 페이징 처리-->
+    <select id="searchPagedNotice" parameterType="map" resultType="mybatis.vo.BoardWithAdminVO">
+        SELECT * FROM board b JOIN admin a ON b.bd_ad_idx = a.ad_idx
+        WHERE bd_category = 0
+        <choose>
+            <when test="type == 'ad_name'"> AND a.ad_name LIKE #{keyword} </when>
+            <when test="type == 'bd_subject'"> AND b.bd_subject LIKE #{keyword} </when>
+            <when test="type == 'bd_content'"> AND b.bd_content LIKE #{keyword} </when>
+            <when test="type == 'bd_write_date'">AND b.bd_write_date LIKE #{keyword} </when>
+
+        </choose>
+        ORDER BY b.bd_write_date DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+<!--  검색 후 페이징 처리를 위해 갯수 가져오는 쿼리-->
+    <select id="countSearchedNotice" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM board b JOIN admin a ON b.bd_ad_idx = a.ad_idx
+        WHERE bd_category = 0
+        <choose>
+            <when test="type == 'ad_name'"> AND a.ad_name LIKE #{keyword} </when>
+            <when test="type == 'bd_subject'"> AND b.bd_subject LIKE #{keyword} </when>
+            <when test="type == 'bd_content'"> AND b.bd_content LIKE #{keyword} </when>
+            <when test="type == 'bd_write_date'">AND b.bd_write_date LIKE #{keyword} </when>
+        </choose>
+    </select>
+
+    <!--faq-->
+    <select id="Pagedfaq" parameterType="map" resultType="mybatis.vo.BoardVO">
+        SELECT
+        bd_idx, bd_subject, bd_ad_idx, bd_content, bd_write_date, bd_faq
+        FROM board
+        WHERE bd_category = 2
+        ORDER BY bd_write_date DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="faqCount" resultType="int" parameterType="int">
+        SELECT COUNT(*) FROM board
+        WHERE bd_category = 2
+    </select>
+
+    <select id="searchPagedfaq" parameterType="map" resultType="mybatis.vo.BoardVO">
+        SELECT * FROM board
+        WHERE bd_category = 2
+        <choose>
+            <when test="type == 'bd_ad_idx'"> AND bd_ad_idx LIKE #{keyword} </when>
+            <when test="type == 'bd_subject'"> AND bd_subject LIKE #{keyword} </when>
+            <when test="type == 'bd_content'"> AND bd_content LIKE #{keyword} </when>
+            <when test="type == 'bd_write_date'">AND bd_write_date LIKE #{keyword} </when>
+            <when test="type == 'bd_faq'">AND bd_faq LIKE #{keyword} </when>
+
+        </choose>
+        ORDER BY bd_write_date DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="countSearchedfaq" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM board
+        WHERE bd_category = 2
+        <choose>
+            <when test="type == 'bd_ad_idx'"> AND bd_ad_idx LIKE #{keyword} </when>
+            <when test="type == 'bd_subject'"> AND bd_subject LIKE #{keyword} </when>
+            <when test="type == 'bd_content'"> AND bd_content LIKE #{keyword} </when>
+            <when test="type == 'bd_write_date'"> AND bd_write_date LIKE #{keyword} </when>
+            <when test="type == 'bd_faq'"> AND bd_faq LIKE #{keyword} </when>
+        </choose>
+    </select>
+
+    <insert id="faqadd" parameterType="Map">
+        INSERT INTO board(bd_ad_idx, bd_subject, bd_content, bd_img, bd_write_date, bd_ip, bd_category, bd_faq)
+        VALUES(#{bd_ad_idx}, #{bd_subject}, #{bd_content}, #{bd_img}, NOW(), #{bd_ip}, 2, #{bd_faq})
+    </insert>
+
+    <update id="delfaq" parameterType="list">
+        UPDATE board
+        SET bd_category = 10
+        WHERE bd_idx IN
+        <foreach item="bd_idx" collection="list" open="(" separator="," close=")">
+            #{bd_idx}
+        </foreach>
+    </update>
+
+    <select id="f_list" resultType="mybatis.vo.BoardVO">
+        SELECT bd_idx, bd_subject, bd_ad_idx, bd_content, bd_img, bd_write_date, bd_faq FROM board
+        WHERE bd_category = 2
+    </select>
+
+    <select id="getDistinctFaqCategories" resultType="string">
+        SELECT DISTINCT bd_faq FROM board WHERE bd_category = 2
+    </select>
+
+    <select id="getFaqsByBdFaq" resultType="mybatis.vo.BoardVO" parameterType="string">
+        SELECT bd_idx, bd_subject, bd_ad_idx, bd_content, bd_img, bd_write_date, bd_faq
+        FROM board
+        WHERE bd_category = 2 AND bd_faq = #{bd_faq}
+        ORDER BY bd_write_date DESC
+    </select>
+
+    <!--faq 수정-->
+    <update id="faqupdate" parameterType="Map">
+        UPDATE board
+        <set>
+            bd_subject = #{bd_subject},
+            bd_content = #{bd_content},
+            bd_faq = #{bd_faq}
+            <if test="bd_img != null">
+                ,bd_img = #{bd_img}
+            </if>
+        </set>
+        WHERE bd_idx = #{bd_idx}
+    </update>
+    <!-- boardMapper.xml 내부에 추가 -->
+    <select id="noticesAndEvents" resultType="mybatis.vo.BoardVO">
+    SELECT
+    bd_subject, bd_content,
+    bd_img, bd_write_date, bd_category
+    FROM board
+    WHERE
+    bd_category IN ('0', '1')
+    ORDER BY
+    bd_write_date DESC
+    </select>
+
+</mapper>
+

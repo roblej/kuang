@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="addr">
+    <select id="search" parameterType="String" resultType="mybatis.vo.AddrVO">
+        select * from address where ar_idx = #{param}
+    </select>
+<!-- ==========윤서========== -->
+    <!-- 유저의 주소록(배송지) 목록 -->
+    <select id="address_information" parameterType="String" resultType="mybatis.vo.AddrVO">
+        SELECT * FROM address
+        WHERE ar_mb_idx = #{mb_idx}
+    </select>
+    <!-- 유저의 주소록 삭제 -->
+    <delete id="remove" parameterType="String">
+        DELETE FROM address
+        WHERE ar_idx = #{ar_idx}
+    </delete>
+    <!-- 새 주소 추가 -->
+    <insert id="add" parameterType="Map" useGeneratedKeys="true" keyProperty="ar_idx">
+        INSERT INTO address(ar_mb_idx, ar_addr1, ar_addr2, ar_zip_code, ar_name, ar_phone)
+        VALUES (#{ar_mb_idx}, #{ar_addr1}, #{ar_addr2}, #{ar_zip_code}, #{ar_name}, #{ar_phone})
+    </insert>
+
+    <!-- 배송지 수정 -->
+    <update id="editAddr" parameterType="map">
+        UPDATE address
+        SET ar_name = #{ar_name},
+        ar_phone = #{ar_phone},
+        ar_zip_code = #{ar_zip_code},
+        ar_addr1 = #{ar_addr1},
+        ar_addr2 = #{ar_addr2}
+        WHERE ar_idx = #{ar_idx}
+    </update>
+
+    <select id="getDefaultAddressIdx" parameterType="String" resultType="String">
+        SELECT
+            ar_idx
+        FROM
+            address
+        WHERE
+            ar_mb_idx = #{ar_mb_idx}
+        ORDER BY
+            ar_idx ASC
+        LIMIT 1
+    </select>
+
+    <!--  =====================  -->
+
+    <!-- 구매자 주소를 위한 쿼리   -->
+    <select id="getBuyerAddressIdx" parameterType="String" resultType="mybatis.vo.AddrVO">
+        SELECT
+            ar_idx,
+            ar_addr1,
+            ar_zip_code
+        FROM
+            address
+        WHERE
+            ar_mb_idx = ${ar_mb_idx}
+    </select>
+
+    <!-- 주소 검증후 주문에 세팅하기 위한 쿼리 -->
+    <select id="getByIdxAndMember" parameterType="map" resultType="mybatis.vo.AddrVO">
+        SELECT *
+        FROM address
+        WHERE ar_idx = #{ar_idx}
+        AND ar_mb_idx = #{mb_idx}
+        LIMIT 1
+    </select>
+</mapper>

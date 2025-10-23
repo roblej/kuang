@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "httpㄴ://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="search">
+
+    <resultMap id="recentSearchMap" type="mybatis.vo.RecentSearchVO">
+        <id property="rs_idx" column="rs_idx"/>
+        <result property="mb_idx" column="rs_mb_idx"/>
+        <result property="rs_content" column="rs_content"/>
+        <result property="rs_date" column="rs_date"/>
+    </resultMap>
+
+    <resultMap id="popularSearchMap" type="mybatis.vo.PopularSearchVO">
+        <id property="keyword" column="ps_keyword"/>
+        <result property="searchCount" column="ps_count"/>
+    </resultMap>
+
+    <select id="getRecentSearches" parameterType="String" resultMap="recentSearchMap">
+        SELECT rs_idx, rs_mb_idx, rs_content, rs_date
+        FROM recent_search
+        WHERE rs_mb_idx = #{userId}
+        ORDER BY rs_date DESC
+        LIMIT 10
+    </select>
+
+    <insert id="addRecentSearch" parameterType="mybatis.vo.RecentSearchVO">
+        INSERT INTO recent_search (rs_mb_idx, rs_content, rs_date)
+        VALUES (#{mb_idx}, #{rs_content}, NOW())
+        ON DUPLICATE KEY UPDATE rs_date = NOW()
+    </insert>
+
+    <delete id="clearRecentSearches" parameterType="String">
+        DELETE FROM recent_search
+        WHERE rs_mb_idx = #{userId}
+    </delete>
+
+    <select id="getPopularKeywords" parameterType="int" resultMap="popularSearchMap">
+        SELECT ps_keyword, ps_count
+        FROM popular_keywords
+        ORDER BY ps_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="upsertPopularKeyword" parameterType="String">
+        INSERT INTO popular_keywords (ps_keyword, ps_count)
+        VALUES (#{keyword}, 1)
+        ON DUPLICATE KEY UPDATE ps_count = ps_count + 1
+    </insert>
+
+</mapper>

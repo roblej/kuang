@@ -1,0 +1,204 @@
+/* ───────────────────────────────────────────
+   KREAM-ish Auth UI (Login / Join / Find)
+   ─────────────────────────────────────────── */
+/* 실패 알림 */
+.alert{margin:10px 0 0;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4}
+.alert-error{background:#fff5f5;border:1px solid #f2b8b5;color:#b42318;font-weight:700}
+
+/* 실패 시 입력 강조 */
+.login-box.error .input-group input{border-color:#b42318}
+
+/* 쉐이크 (포워드되어도 트리거됨) */
+@keyframes login-shake{
+  10%,90%{transform:translateX(-1px)}
+  20%,80%{transform:translateX(2px)}
+  30%,50%,70%{transform:translateX(-4px)}
+  40%,60%{transform:translateX(4px)}
+}
+.login-box.shake{animation:login-shake .5s ease}
+
+/* 버튼 호버(이미 있으나 재확인) */
+.btn-login:hover{ background:#000; box-shadow:0 10px 22px rgba(0,0,0,.10) }
+
+/* 경고 영역: 상단/하단 간격 정리 */
+.login-box .login-msg{          /* 항상 가로 꽉 차게 */
+  width: 100%;
+}
+
+/* 에러가 있을 때만 입력칸과 간격 확보 */
+.login-box.error .login-msg{
+  margin-bottom: 12px;          /* ← 원하는 만큼 12~16px 사이로 조절 */
+}
+
+/* 경고 박스 자체 마진은 0으로(여백은 위에서 통일) */
+.login-box .login-msg .alert{
+  margin: 0;                    /* 기존 .alert의 margin:10px 제거 효과 */
+  text-align: center;           /* 가운데 정렬(선택) */
+}
+
+/* 에러 없으면 경고 래퍼 숨김 (불필요한 공간 제거) */
+.login-box .login-msg:empty{
+  display: none;
+}
+
+/* 입력 그룹 기본 간격(필요시 살짝 늘리고 싶으면) */
+.login-box .input-group{
+  margin-top: 0;                /* 위쪽 여백 제거 */
+  margin-bottom: 12px;          /* 아래쪽 여백 유지 */
+}
+
+/* Base */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;
+  color:#111;background:linear-gradient(180deg,#fafafa 0%,#f5f7fb 100%);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale
+}
+
+/* Tokens */
+:root{
+  --ink:#111;
+  --ink-2:#333;
+  --muted:#6b7280;
+  --line:#e5e7eb;
+  --bg:#ffffff;
+  --accent:#6f3cff;        /* 보라 포인트 */
+  --accent-press:#5a31ff;
+  --primary:#111;
+  --primary-press:#000;
+  --ring:0 0 0 4px rgba(111,60,255,.12);
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow-1:0 10px 30px rgba(0,0,0,.08);
+  --shadow-2:0 30px 80px rgba(17,17,26,.08);
+}
+
+/* 공통 카드 (회원가입/아이디찾기 등) */
+.container{max-width:520px;margin:64px auto;padding:0 20px}
+.join-form{background:var(--bg);border:1px solid #f0f0f0;border-radius:var(--radius);padding:40px 32px;box-shadow:var(--shadow-1)}
+
+/* 로그인 레이아웃 */
+.login-container{
+  min-height:calc(100vh - 140px);
+  display:flex;align-items:center;justify-content:center;
+  padding:56px 16px;
+}
+.login-box{
+  width:440px;max-width:92vw;
+  background:var(--bg);
+  border:1px solid #f0f0f0;
+  border-radius:var(--radius);
+  padding:48px 36px 36px;
+  box-shadow:var(--shadow-2);
+  display:flex;flex-direction:column;align-items:center;
+  backdrop-filter:saturate(140%) blur(2px);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.login-box:hover{ transform:translateY(-2px); box-shadow:0 30px 90px rgba(17,17,26,.12) }
+
+.login-box .logo{
+  font-size:2.2rem;font-weight:800;letter-spacing:1.6px;margin-bottom:8px;
+}
+.slogan{color:var(--muted);font-size:.96rem;margin-bottom:15px}
+
+/* Inputs */
+.input-group{width:100%;margin-bottom:12px}
+.input-group input,
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="email"],
+.form-group input[type="date"]{
+  width:100%;height:48px;padding:0 14px;border:1.2px solid var(--line);
+  border-radius:12px;background:#fbfbfd;font-size:1rem;outline:none;
+  transition:border-color .18s, box-shadow .18s, background .18s
+}
+.input-group input::placeholder{color:#a1a1aa}
+.input-group input:focus,
+.form-group input:focus{
+  border-color:var(--accent);
+  box-shadow:var(--ring);
+  background:#fff;
+}
+
+/* 액션 버튼 */
+.btn-login{
+  width:100%;height:48px;margin:10px 0 14px;border-radius:12px;
+  border:1px solid var(--primary); background:var(--primary); color:#fff;
+  font-weight:800; letter-spacing:.2px; cursor:pointer;
+  transition:transform .06s ease, background .18s ease, box-shadow .18s ease
+}
+.btn-login:hover{ background:var(--primary-press); box-shadow:0 10px 22px rgba(0,0,0,.10) }
+.btn-login:active{ transform:translateY(1px) }
+
+/* 링크 (회원가입 / 찾기) */
+.link-group{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin:2px 0 18px
+}
+.link-group a{
+  color:var(--accent);text-decoration:none;font-weight:700;font-size:.95rem
+}
+.link-group a:hover{ text-decoration:underline; text-underline-offset:2px }
+
+/* 소셜 로그인 */
+.social-login{ width:100%; display:flex; flex-direction:column; gap:12px }
+.social-btn{
+  width:100%;height:46px;border-radius:12px;border:1.3px solid #e8e8ea;background:#fff;
+  display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;
+  transition:transform .06s ease, box-shadow .18s ease, border-color .18s ease
+}
+.social-btn:hover{ transform:translateY(-1px); box-shadow:0 10px 20px rgba(0,0,0,.06); border-color:#e0e0e6 }
+.social-btn img{ height:20px }
+.social-btn.naver{ border-color:#03c75a; color:#03c75a }
+.social-btn.apple{ border-color:#111; color:#111 }
+
+/* Kakao/Naver 이미지 버튼 컨테이너 정렬 */
+.kakao-login{ display:flex; justify-content:center }
+.naver-login-btn{ width:183px;height:45px; display:flex; justify-content:center; align-items:center; margin:0 auto }
+
+/* 회원가입/아이디찾기 폼 공용 (조금 더 간격/포커스) */
+.join-form-content{ display:flex; flex-direction:column; gap:18px }
+.form-group{ display:flex; flex-direction:column; gap:8px }
+.form-group label{ font-size:.92rem; font-weight:700; color:#222 }
+
+/* input + button row */
+.input-with-button{ display:flex; gap:10px; align-items:flex-end }
+.input-with-button input{ flex:1 }
+.check-btn{
+  height:46px; padding:0 16px; border-radius:12px; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; font-weight:800; cursor:pointer;
+  transition:transform .06s ease, background .18s ease, box-shadow .18s ease
+}
+.check-btn:hover{ background:var(--accent-press); box-shadow:0 10px 22px rgba(111,60,255,.22) }
+.check-btn:active{ transform:translateY(1px) }
+
+/* 제출 */
+.submit-btn{
+  width:100%; height:48px; border:none; border-radius:12px;
+  background:var(--accent); color:#fff; font-weight:800; letter-spacing:.2px; cursor:pointer;
+  transition:transform .06s, background .18s, box-shadow .18s
+}
+.submit-btn:hover{ background:var(--accent-press); box-shadow:0 10px 22px rgba(111,60,255,.22) }
+.submit-btn:active{ transform:translateY(1px) }
+
+/* 결과/도움 */
+.login-link{ text-align:center; margin-top:20px; padding-top:16px; border-top:1px dashed var(--line) }
+.login-link p{ color:var(--muted); font-size:.92rem }
+.result-list{ margin-top:8px }
+.result-list li{
+  border:1px dashed #e5e7eb; border-radius:12px; background:#fbfbfd;
+  padding:10px 12px; margin:8px 0; font-weight:700; letter-spacing:.3px
+}
+
+/* 반응형 */
+@media (max-width:768px){
+  .login-box{ width:94vw; padding:42px 24px 28px }
+  .login-box .logo{ font-size:1.9rem }
+  .input-with-button{ flex-direction:column; gap:8px }
+}
+@media (max-width:480px){
+  .login-box .logo{ font-size:1.7rem }
+  .btn-login,.submit-btn,.check-btn{ height:46px }
+  .input-group input{ height:46px; font-size:.98rem }
+}

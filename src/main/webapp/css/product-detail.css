@@ -1,0 +1,546 @@
+/* ================================
+   Product Detail – KREAM 스타일
+   (네 JSP 구조에 맞춘 바디 전용)
+   ================================ */
+
+/* 기본 레이아웃 컨테이너 */
+.container { max-width:1200px; width:100%; margin:0 auto; padding:24px 20px; }
+
+/* 상단 2단 레이아웃: 좌(이미지)/우(패널) */
+#pd .pd-top{
+  display:grid;
+  grid-template-columns: 1.1fr .9fr; /* 왼쪽이 살짝 넓게 */
+  gap:48px;
+  align-items:start;
+}
+
+/* ============ 좌측: 이미지 영역 ============ */
+#pd .pd-media { min-width:0; }
+#pd .pd-media__main{
+  border:1px solid #eee;
+  border-radius:12px;
+  background:#fafafa;
+  overflow:hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,.04);
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  width: 100%;
+  display:flex;                   /* 이미지 중앙 정렬 */
+  align-items:center;
+  justify-content:center;
+}
+#pd .pd-media__main img{
+  width:100%;
+  height:100%;
+  object-fit:contain;  /* 크롭 없이 전체 보이기 */
+  display:block;
+  background:#fff;
+  /* remove previous max constraints */
+  max-width:none;
+  max-height:none;
+}
+
+/* 썸네일 리스트 */
+#pd .pd-media__thumbs{
+  list-style:none;      /* 목록 점 제거 */
+  padding:0;            /* 기본 들여쓰기 제거 */
+  margin:16px 0 0;      /* 위쪽 여백만 유지 */
+  display:flex;         /* 가로 배치 */
+  gap:12px;
+  align-items:center;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+#pd .pd-media__thumbs li{ list-style:none; padding:0; margin:0; }
+#pd .pd-media__thumbs li::marker{ content:""; } /* Safari/Firefox */
+#pd .pd-media__thumbs .thumb{
+  display:inline-flex;                 /* 버튼 박스 정렬 */
+  align-items:center;
+  justify-content:center;
+  border:1px solid #eee;
+  background:#fff;
+  border-radius:10px;
+  padding:4px;
+  cursor:pointer;
+  transition:border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+#pd .pd-media__thumbs .thumb img{
+  width:70px; height:70px; object-fit:cover; border-radius:6px; display:block;
+}
+#pd .pd-media__thumbs .thumb:hover{ border-color:#ddd; }
+#pd .pd-media__thumbs .thumb.is-active{
+  border-color:#111; box-shadow:0 0 0 1px #111 inset;
+}
+
+/* ============ 우측: 구매 패널 ============ */
+#pd .pd-panel{ position:sticky; top:24px; align-self:start; min-width:0; }
+
+#pd .pd-head{ margin-bottom:12px; }
+#pd .pd-title{ margin:0 0 6px; line-height:1.35; display:flex; flex-direction:column; gap:4px; }
+#pd .pd-brand{ font-weight:700; color:#111; opacity:.95; font-size:14px; }
+#pd .pd-name{ font-size:22px; font-weight:800; letter-spacing:-.2px; color:#111; }
+
+#pd .pd-rating{ display:flex; align-items:center; gap:8px; color:#222; margin-top:2px; }
+#pd .pd-rating .stars{ color:#ffb400; }
+#pd .pd-rating .count{ color:#8a8f98; font-size:13px; }
+
+/* 가격 */
+#pd .pd-price{ display:flex; gap:12px; align-items:baseline; margin:14px 0 18px; }
+#pd .pd-price .now{ font-size:24px; font-weight:800; color:#111; }
+#pd .pd-price .origin{ font-size:14px; color:#9aa0a6; text-decoration:line-through; }
+
+/* 옵션 Select (KREAM 톤) */
+#pd .pd-optionbox{ margin-bottom:12px; }
+#pd .pd-select{
+  width:100%;
+  border:1px solid #e7e7e7;
+  border-radius:12px;
+  padding:14px 12px;
+  background:
+          linear-gradient(#fff,#fff) padding-box,
+          url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 7l5 5 5-5' stroke='%239AA0A6' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+          no-repeat right 12px center / 20px 20px;
+  appearance:none;
+}
+#pd .pd-select:focus{ outline:2px solid #1112; }
+
+/* 옵션 비활성/미선택 시 톤 다운 */
+#pd .pd-select:disabled{
+  background-color:#f7f7f7;
+  color:#a0a6ad;
+  border-color:#eee;
+  cursor:not-allowed;
+}
+#pd .pd-select:has(option[disabled]:checked){
+  color:#9aa0a6;
+}
+
+
+/* CTA */
+#pd .pd-cta{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin:16px 0 10px;
+  justify-content:center;   /* 좌측 정렬(크림 톤) */
+  flex-wrap:wrap;               /* 작은 화면에서 줄바꿈 허용 */
+}
+#pd .btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px 16px;
+  border:1px solid transparent;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .02s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  font-weight:800;
+  letter-spacing:-.2px;
+}
+
+#pd .btn:active{ transform: translateY(1px); }
+#pd .btn:focus-visible{
+  outline:none;
+  box-shadow:0 0 0 3px rgba(17,17,17,.08);
+}
+
+/* 메인(구매하기) 버튼 – 크림 스타일 */
+#pd .btn-primary{
+  background:#ff5c57;
+  color:#fff;
+  border-color:#ff5c57;
+  min-height:48px;
+  font-size:16px;
+  flex:1 1 220px;     /* 공간 채우며 유연하게 */
+  min-width:220px;
+}
+#pd .btn-primary:hover{ background:#e94b46; border-color:#e94b46; }
+
+/* 보조(장바구니) 버튼 – 중성 톤 */
+#pd .btn-secondary,
+#pd .add-cart{
+  background:#f6f7f8;
+  color:#111;
+  border:1px solid #e7e7e7;
+  min-height:48px;
+  font-weight:700;
+  flex:0 0 150px;     /* 고정 폭 느낌 */
+}
+#pd .btn-secondary:hover,
+#pd .add-cart:hover{
+  background:#eef0f2;
+  border-color:#dcdfe3;
+}
+
+/* 비활성 상태 통일 */
+#pd .btn[disabled],
+#pd .btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  filter:grayscale(.15);
+  box-shadow:none;
+}
+
+/* 찜(하트) 버튼 */
+#pd .btn-like{
+  width:46px; height:46px;
+  border:1px solid #e7e7e7;
+  background:#fff;
+  border-radius:12px;
+}
+#pd .btn-like:hover{ border-color:#d7d7d7; }
+
+#pd .pd-wish{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:6px;      /* 버튼과 간격 */
+}
+
+/* 혜택/배송/판매자 카드 */
+#pd .pd-meta{ margin-top:16px; display:grid; gap:12px; }
+#pd .pd-meta .block{
+  border:1px solid #eee; border-radius:12px; background:#fff; padding:14px 14px;
+}
+#pd .pd-meta .block h3{ margin:0 0 8px; font-size:14px; color:#444; }
+#pd .pd-meta .block ul li{ line-height:1.7; color:#333; }
+
+/* ============ 하단 탭/패널 ============ */
+#pd .pd-bottom{ margin-top:16px; }
+#pd .pd-tabs{ display:flex; gap:20px; border-bottom:1px solid #eee; }
+#pd .pd-tabs .tab{
+  padding:12px 8px; font-weight:700; color:#666; background:none; border:none; cursor:pointer; position:relative;
+}
+#pd .pd-tabs .tab.is-active{ color:#111; }
+#pd .pd-tabs .tab.is-active::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:#111;
+}
+
+#pd .pd-panels{ padding-top:18px; }
+#pd .panel{ display:block; }
+#pd .panel[hidden]{ display:none; }
+#pd .panel .desc{ color:#333; line-height:1.8; text-align: center}
+#pd .panel .desc img{ width: 500px!important; height: 500px;}
+#pd .policy li{ color:#333; line-height:1.8; }
+
+/* 추천 상품 그리드 */
+#pd .reco-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+#pd .reco-card{
+  border:1px solid #eee; border-radius:12px; background:#fff; padding:12px;
+  transition: box-shadow .15s ease, transform .05s ease;
+}
+#pd .reco-card:hover{ box-shadow:0 8px 24px rgba(0,0,0,.06); transform:translateY(-1px); }
+#pd .reco-card img{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; margin-bottom:8px; }
+#pd .reco-card .name{ display:block; font-size:14px; color:#222; }
+#pd .reco-card .price{ display:block; margin-top:4px; font-weight:800; }
+
+/* 반응형 */
+@media (max-width:1080px){
+  #pd .pd-top{ grid-template-columns:1fr; gap:24px; }
+  #pd .pd-panel{ position:static; }
+  #pd .pd-cta{ flex-wrap:wrap; justify-content:stretch; }
+  #pd .btn-primary{ width:100%; flex:1 1 auto; }
+  #pd .add-cart{ flex:1 1 auto; width:100%; }
+}
+@media (max-width:640px){
+  .container{ padding:20px 14px; }
+  #pd .pd-media__thumbs .thumb img{ width:60px; height:60px; }
+  #pd .reco-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #pd .pd-cta{
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+  }
+  #pd .btn-primary,
+  #pd .add-cart{ width:100%; min-width:0; }
+}
+
+/* =============================
+   Review (리뷰) – card style
+   ============================= */
+#pd .review-list{
+  list-style:none; padding:0; margin:18px 0 0; display:flex; flex-direction:column; gap:14px;
+}
+#pd .review-item{
+  border:1px solid #eee; border-radius:12px; background:#fff; padding:14px 16px; position:relative;
+  transition: box-shadow .15s ease, transform .04s ease;
+}
+#pd .review-item:hover{ box-shadow:0 6px 18px rgba(0,0,0,.05); transform:translateY(-1px); }
+
+#pd .review-meta{ display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:13px; color:#7b7f86; }
+#pd .review-avatar{ width:28px; height:28px; border-radius:50%; background:#f3f4f6; display:inline-flex; align-items:center; justify-content:center; font-size:12px; color:#555; border:1px solid #eee; }
+#pd .review-author{ font-weight:700; color:#222; }
+#pd .review-dot{ width:4px; height:4px; background:#c8cbd1; border-radius:50%; display:inline-block; }
+#pd .review-date{ color:#9aa0a6; }
+#pd .review-stars{ color:#ffb400; letter-spacing:1px; font-size:13px; }
+
+#pd .review-body{ font-size:14px; line-height:1.7; color:#222; }
+
+/* compact header (title + count) */
+#pd #panel-review h3{ display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:16px; font-weight:800; }
+#pd #panel-review h3 .count{ color:#8a8f98; font-weight:600; font-size:13px; }
+
+/* empty state */
+#pd .review-empty{ color:#8a8f98; font-size:14px; padding:24px 0; text-align:center; border:1px dashed #e5e7eb; border-radius:12px; background:#fafafa; }
+
+/* 모바일 최적화 */
+@media (max-width:640px){
+  #pd .review-item{ padding:12px 14px; }
+  #pd .review-meta{ flex-wrap:wrap; gap:6px; }
+  #pd #panel-policy .policy{ padding:14px; gap:8px; }
+  #pd #panel-policy .policy li{ padding-left:26px; }
+}
+/* =============================
+   Policy (교환/반품) – clear card
+   ============================= */
+#pd #panel-policy{ }
+#pd #panel-policy .policy{
+  list-style:none;
+  margin:0;
+  padding:16px;
+  border:1px solid #eee;
+  border-radius:12px;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+#pd #panel-policy .policy li{
+  position:relative;
+  padding-left:28px;
+  color:#222;
+  line-height:1.8;
+}
+#pd #panel-policy .policy li::before{
+  content:"✔";
+  position:absolute;
+  left:8px; top:2px;
+  width:18px; height:18px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:13px; line-height:18px; font-weight:800;
+  color:#16a34a; /* 체크 컬러 */
+}
+#pd #panel-policy .policy li strong{ font-weight:800; color:#111; }
+#pd #panel-policy .policy li .muted{ color:#8a8f98; }
+/* 강조 안내 박스 (필요 시 추가 마크업에 사용) */
+#pd #panel-policy .policy-note{
+  margin-top:12px;
+  border:1px dashed #e5e7eb;
+  border-radius:12px;
+  background:#fafafa;
+  padding:12px 14px;
+  color:#555;
+  font-size:13px;
+}
+/* =============================
+   Review Reply (대댓글) style
+   ============================= */
+#pd .replies-container {
+  margin-top: 10px; /* Space between main comment body and replies */
+  padding-left: 20px; /* Indent the whole replies block */
+}
+
+#pd .review-reply {
+  position: relative; /* For pseudo-element positioning */
+  margin-top: 8px; /* Space between replies */
+  padding: 8px 12px 8px 25px; /* Adjust padding for arrow */
+  border-left: none; /* Remove previous border */
+  background: #f9f9f9;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #333;
+  transition: box-shadow .15s ease, transform .04s ease; /* Added transition */
+}
+
+#pd .review-reply:hover { /* Added hover effect */
+  box-shadow: 0 3px 9px rgba(0,0,0,.03); /* Lighter shadow than main review */
+  transform: translateY(-1px);
+}
+
+#pd .review-reply::before {
+  content: "↳"; /* Unicode arrow character */
+  position: absolute;
+  left: 5px; /* Adjusted position */
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px; /* Increased size */
+  color: #888; /* Arrow color */
+  font-weight: 900; /* Increased weight */
+}
+
+#pd .review-reply .reply-author {
+  font-weight: 700;
+  color: #444;
+  font-size: 13px;
+}
+
+#pd .review-reply .reply-date {
+  color: #9aa0a6;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+#pd .review-reply .reply-content {
+  margin-top: 5px;
+}
+.toggle-replies-btn{
+  position: absolute;
+  right: 20px;
+  /*align-items:center;*/
+  /*justify-content:center;*/
+  padding: 8px 12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .02s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  font-weight:800;
+  letter-spacing:-.2px;
+  background:#ff5c57;
+  color:#fff;
+  border-color:#ff5c57;
+  font-size:12px;
+}
+
+.toggle-replies-btn:hover{ background:#e94b46; border-color:#e94b46; }
+
+#QnAWrite{
+  position: relative;
+  margin-left: 10px;
+  height: 30px;
+  padding: 8px 12px;
+  border:1px solid transparent;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .02s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+  font-weight:800;
+  letter-spacing:-.2px;
+  background:#ff5c57;
+  color:#fff;
+  border-color:#ff5c57;
+  font-size:12px;
+}
+#QnAWrite:hover{ background:#e94b46; border-color:#e94b46; }
+
+/* 찜하기 버튼 스타일 (수정) */
+.btn-like {
+    /* 버튼 크기를 고정하고 Flexbox로 아이콘을 중앙 정렬 */
+    width: 50px;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    top: 4px;
+    font-size: 24px; /* 하트 아이콘 크기 */
+    color: #ccc;     /* 비활성 상태의 하트 색상 */
+
+    background: none;
+    border: 1px solid #e0e0e0; /* 테두리 추가 */
+    border-radius: 50%; /* 원형 버튼 모양 */
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: all 0.2s ease-in-out;
+}
+
+/* 활성 상태일 때 색상과 테두리 변경 */
+.btn-like.active {
+    color: #ff0000;
+    border-color: #ff0000;
+}
+
+/* 마우스 오버시 약간 확대되는 효과 */
+.btn-like:hover {
+    transform: scale(1.1);
+    background-color: #f9f9f9; /* 배경색을 살짝 주어 피드백 강화 */
+}
+/*============ 용준 갤러리 css ===============  */
+/* 아마도 사진 리뷰만 보기 기능같은거 쓸때도 이거 쓸예정임*/
+/*근데 안처먹네 좀따 지워버릴게요*/
+/* 리뷰/QA 썸네일 가로 레이아웃 */
+/*.rv-gallery{*/
+/*  display:flex;*/
+/*  gap:8px;*/
+/*  flex-wrap:nowrap;*/
+/*  overflow-x:auto;*/
+/*  padding-bottom:4px;*/
+/*}*/
+
+/*!* 썸네일 박스: 정사각, 동일 크기 *!*/
+/*.rv-thumb{*/
+/*  position:relative;*/
+/*  flex:0 0 auto;*/
+/*  width:90px;          !* ← 여기 숫자만 바꾸면 크기 통일 *!*/
+/*  height:90px;*/
+/*  border:1px solid #ddd;*/
+/*  border-radius:8px;*/
+/*  overflow:hidden;*/
+/*  background:#f8f8f8;*/
+/*}*/
+/*.rv-thumb img{*/
+/*  width:100%;*/
+/*  height:100%;*/
+/*  object-fit:cover;    !* 중앙 크롭 *!*/
+/*  display:block;*/
+/*}*/
+
+/*!* “+N” 더보기 오버레이 *!*/
+/*.rv-more{*/
+/*  position:absolute;*/
+/*  right:0; bottom:0;*/
+/*  padding:2px 6px;*/
+/*  background:rgba(0,0,0,.55);*/
+/*  color:#fff;*/
+/*  font-size:12px;*/
+/*  border-top-left-radius:8px;*/
+/*}*/
+
+/*!* 라이트박스(큰 이미지 보기) *!*/
+/*#rv-lightbox{*/
+/*  position:fixed; inset:0;*/
+/*  background:rgba(0,0,0,.84);*/
+/*  display:none;*/
+/*  align-items:center; justify-content:center;*/
+/*  z-index:2000;*/
+/*}*/
+/*#rv-lightbox.show{ display:flex; }*/
+/*#rv-lightbox img{*/
+/*  max-width:90vw; max-height:90vh;*/n/*  box-shadow:0 10px 40px rgba(0,0,0,.6);*/
+/*  border-radius:10px;*/
+/*}*/
+/*#rv-lightbox .rv-close{*/
+/*  position:absolute; top:16px; right:16px;*/
+/*  width:36px; height:36px; border:none; border-radius:50%;*/
+/*  background:rgba(255,255,255,.15);*/
+/*  color:#fff; font-size:22px; cursor:pointer;*/
+/*}*/
+
+
+
+/* CTA 버튼 행 높이 정렬 */
+.pd-cta__row {
+    display: flex;
+    gap: 30px; /* 버튼 사이 간격 */
+    align-items: center; /* 자식 요소들의 높이를 가장 큰 요소에 맞춤 */
+}
+
+/* CTA 모든 버튼들의 높이를 통일 */
+.pd-cta__row .btn,
+.pd-cta__row .btn-like {
+    height: 50px; /* 원하는 높이로 지정 */
+    margin: 0; /* 버튼간의 기본 마진 제거 */
+}
+
+/* 구매하기/장바구니 버튼은 남는 공간을 채우도록 함 */
+.pd-cta__row .btn {
+    flex-grow: 1;
+}
+
+/* 찜하기 버튼은 고정된 너비를 갖도록 함 */
+.pd-cta__row .btn-like {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: 50px; /* 너비 지정 */
+    padding: 0; /* 내부 아이콘 정렬을 위해 패딩 제거 */
+}

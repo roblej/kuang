@@ -1,0 +1,199 @@
+/* ================================
+   배너 슬라이더
+   ================================ */
+/* 전체 배너 영역을 감싸는 컨테이너 */
+.main-banner-section {
+    width: 100%; /* 전체 너비 */
+    max-width: 1300px; /* 최대 너비 제한 */
+    margin: 0 auto 0 auto; /* 위쪽 마진, 가운데 정렬 */
+    padding: 0 16px; /* 좌우 여백 */
+}
+
+/* 배너 슬라이드 컨테이너 */
+.main-banner-swiper {
+    border-radius: 20px; /* 모서리 둥글게 */
+    background: #f7f7f7; /* 배경색 */
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06); /* 그림자 효과 */
+    overflow: hidden; /* 넘치는 부분 숨김 */
+    position: relative; /* 자식 요소 위치 기준 */
+    display: flex; /* 플렉스 레이아웃 */
+    align-items: center; /* 수직 중앙 정렬 */
+    justify-content: center; /* 수평 중앙 정렬 */
+}
+
+/* 슬라이드 래퍼(여러 슬라이드 감쌈) */
+.swiper-wrapper {
+    display: flex; /* 가로로 슬라이드 배치 */
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(.4,0,.2,1); /* 슬라이드 이동 애니메이션 */
+}
+
+/* 개별 슬라이드 */
+.banner-slide {
+    min-width: 100%; /* 한 번에 하나만 보이게 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7f7f7;
+    position: relative;
+}
+
+/* 슬라이드 내부 컨텐츠 정렬 */
+.banner-content {
+    display: flex;
+    align-items: center; /* 수직 중앙 정렬 */
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1100px;
+    padding: 40px 60px 40px 60px;
+    box-sizing: border-box;
+}
+
+/* 텍스트 영역 */
+.banner-text {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px; /* 요소 간 간격 */
+}
+
+.banner-title {
+    font-size: 2.2rem; /* 큰 제목 */
+    font-weight: 800;
+    color: #222;
+    margin-bottom: 8px;
+}
+
+.banner-desc {
+    font-size: 1.08rem; /* 설명 텍스트 */
+    color: #888;
+}
+
+.banner-label {
+    position: absolute;
+    top: 32px;
+    right: 60px;
+    font-size: 1.1rem;
+    color: #222;
+    font-weight: 500;
+    opacity: 0.7;
+}
+
+/* 이미지 영역 */
+.banner-imgs {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    flex: 2 1 500px;
+    justify-content: flex-end;
+}
+
+.banner-img-placeholder {
+    width: 120px;
+    height: 140px;
+    background: #e5e7eb; /* 이미지 자리 표시용 */
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    display: inline-block;
+}
+
+/* 슬라이드 이동 버튼 */
+.swiper-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.7);
+    color: #aaa;
+    font-size: 2rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    transition: color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.swiper-button:hover {
+    color: #2584f7; /* 호버 시 색상 */
+    background: #fff;
+}
+.swiper-button-prev {
+    left: 24px; /* 왼쪽 버튼 위치 */
+}
+.swiper-button-next {
+    right: 24px; /* 오른쪽 버튼 위치 */
+}
+
+/* 페이지네이션(슬라이드 번호) */
+.swiper-pagination {
+    position: absolute;
+    bottom: 18px;
+    right: 24px;
+    font-size: 1.05rem;
+    color: #fff;
+    background: rgba(60,60,60,0.25);
+    border-radius: 12px;
+    padding: 2px 12px;
+    min-width: 48px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* 반응형 스타일 - 900px 이하 */
+@media (max-width: 900px) {
+    .main-banner-section {
+        max-width: 100%;
+        padding: 0 4px;
+    }
+    .main-banner-swiper {
+        height: 250px;
+    }
+    .banner-content {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px 12px 24px 12px;
+        gap: 18px;
+    }
+    .banner-imgs {
+        justify-content: flex-start;
+        gap: 8px;
+    }
+    .banner-img-placeholder {
+        width: 80px;
+        height: 90px;
+    }
+    .banner-label {
+        top: 16px;
+        right: 16px;
+        font-size: 0.98rem;
+    }
+}
+
+/* 반응형 스타일 - 600px 이하 */
+@media (max-width: 600px) {
+    .main-banner-section {
+        margin-top: 12px;
+    }
+    .main-banner-swiper {
+        height: 180px;
+        border-radius: 10px;
+    }
+    .banner-content {
+        padding: 10px 2px 10px 2px;
+        gap: 8px;
+    }
+    .banner-title {
+        font-size: 1.1rem;
+    }
+    .banner-img-placeholder {
+        width: 48px;
+        height: 54px;
+        border-radius: 8px;
+    }
+}

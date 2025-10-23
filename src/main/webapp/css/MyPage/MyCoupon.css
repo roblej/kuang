@@ -1,0 +1,103 @@
+
+.container {
+    display: flex;
+    max-width: 1264px !important;
+    margin: 0 auto;
+}
+.main {
+    max-width: 960px !important;
+    flex: 1;
+}
+.box{
+    margin-bottom: 30px;
+    margin-left: 20px;
+}
+
+/* 메인 콘텐츠 내부를 가운데로 정렬하는 컨테이너 */
+.main-content-wrapper {
+    max-width: 900px; /* 콘텐츠의 최대 너비 설정 */
+    margin: 0 auto; /* 좌우 마진을 자동으로 설정하여 가운데 정렬 */
+}
+
+/* 쿠폰 카드 스타일 */
+.coupon-card {
+    width: calc(50% - 10px); /* 2개씩 정렬될 수 있게 설정 */
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fff;
+    padding: 16px;
+    /* 기존 margin-bottom은 제거하고 gap으로 대체됨 */
+
+    display: flex;
+    flex-direction: column; /* 내부 요소 세로 배치 */
+    justify-content: space-between;
+    box-sizing: border-box;
+}
+.coupon-info {
+    flex: 1;
+}
+.info-section h3 {
+    font-size: 18px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+}
+.edit-btn {
+    padding: 5px 10px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    margin-right: 5px;
+}
+.edit-btn.big-btn {
+    padding: 0 20px;
+    width: 82px;
+    height: 36px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #ccc;
+    cursor: pointer;
+}
+#content_title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.expire {
+    font-size: 14px;
+    margin-top: 5px;
+    color: #666;
+}
+.p_discount_value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #007bff;
+}
+.p_name {
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+.p_text pre {
+    font-size: 14px;
+    color: #555;
+    margin-top: 6px;
+    margin-bottom: 0;
+    white-space: pre-wrap;
+    font-family: inherit;
+}
+.footer-container {
+    width: 100%;
+    background-color: #f8f8f8;
+    padding: 20px 0;
+    text-align: center;
+}
+.coupon-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px; /* 쿠폰 사이 간격 */
+}

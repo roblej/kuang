@@ -1,0 +1,144 @@
+
+#category_menu ul, #category_menu li {
+    list-style: none; /* li 태그의 점 제거 */
+    padding: 0;
+    margin: 0;
+}
+
+#category_menu a {
+    text-decoration: none; /* a 태그의 밑줄 제거 */
+    color: #333; /* 기본 폰트 색상 */
+}
+
+
+/* --- 1. 카테고리 전체 패널 (배경) --- */
+.sub-nav-container {
+    background-color: white;
+    border-top: 1px solid #f0f0f0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    position: absolute; /* 주석 처리된 것을 다시 활성화합니다 */
+    top: 100%;
+    left: 0;
+    z-index: 999;
+}
+
+
+/* --- 2. 카테고리 메뉴 레이아웃 --- */
+#category_menu {
+    display: flex; /* 상위 카테고리들을 가로로 정렬 */
+    justify-content: center; /* 중앙 정렬 */
+    gap: 60px; /* 각 카테고리(상위) 사이의 간격 */
+    width: 100%;
+}
+
+
+/* --- 3. 상위 카테고리 스타일 --- */
+.menu .dropdown > a {
+    font-size: 16px;
+    font-weight: bold; /* 굵은 글씨로 강조 */
+    padding: 10px 0;
+    display: block;
+    position: relative; /* 밑줄 효과를 위한 기준점 */
+    transition: color 0.3s ease;
+}
+
+.menu .dropdown > a:hover {
+    color: #5a5a5a;
+}
+
+.menu .dropdown > a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background-color: #333;
+    transition: width 0.3s ease;
+}
+
+.menu .dropdown:hover > a::after {
+    width: 100%; /* 호버 시 밑줄이 채워짐 */
+}
+
+
+.menu .dropdown {
+    position: relative; /* 이 속성을 추가하세요! */
+}
+/* --- 4. 하위 카테고리 (서브메뉴) 스타일 --- */
+.submenu {
+    position: absolute; /* 이 부분도 absolute여야 합니다 */
+    top: 100%;
+    left: 0;
+    padding-top: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.dropdown:hover .submenu {
+    opacity: 1;
+    visibility: visible;
+}
+
+.submenu li a {
+    display: block;
+    padding: 8px 15px; /* 클릭 영역 확보 */
+    font-size: 14px;
+    color: #666;
+    background-color: white; /* 배경색이 없으면 비칠 수 있음 */
+    white-space: nowrap; /* 줄바꿈 방지 */
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.submenu li:first-child a {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+}
+.submenu li:last-child a {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
+.submenu li a:hover {
+    background-color: #f5f5f5; /* 배경색 변경 */
+    color: #000;
+}
+
+
+/* --- 기존 CSS에서 가져온 버튼 스타일 --- */
+/* 기본 버튼 스타일 */
+.br_button {
+    /* 배경 및 테두리 */
+    background-color: #ffffff; /* 흰색 배경 */
+    border: 1px solid #e0e0e0; /* 연한 회색 테두리 */
+    border-radius: 20px; /* 둥근 모서리 */
+
+    /* 글씨 스타일 */
+    color: #000; /* 검은색에 가까운 글씨색 */
+    font-size: 14px; /* 글씨 크기 */
+    font-weight: 500; /* 적당한 굵기 */
+    font-family: 'Noto Sans KR', sans-serif; /* 폰트 */
+
+    /* 여백 및 크기 */
+    padding: 8px 18px; /* 내부 여백 (위아래, 좌우) */
+    cursor: pointer; /* 마우스 오버 시 손가락 모양 */
+
+    /* 효과 */
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s; /* 색상, 테두리, 배경 변화에 부드러운 효과 추가 */
+}
+
+/* 마우스를 올렸을 때 (호버) 효과 */
+.br_button:hover {
+    background-color: #f0f0f0; /* 배경색을 살짝 어둡게 */
+    border-color: #aaaaaa; /* 테두리색을 살짝 진하게 */
+}
+
+/* 버튼이 선택되었을 때 (active) 스타일 */
+.br_button.active {
+    background-color: #000000; /* 검은색 배경 */
+    color: #ffffff; /* 흰색 글씨 */
+    border-color: #000000; /* 검은색 테두리 */
+}

@@ -1,0 +1,53 @@
+/* ===== Main Page: Category Quick Nav ===== */
+.category-quick-nav {
+    max-width: 1200px;
+    margin: 32px auto 8px auto;
+    padding: 0 16px;
+
+}
+.category-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    padding: 0;
+    margin: 80px 0 0;
+    justify-items: center;
+}
+
+.category-list li { margin: 0; }
+
+.category-list a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #222;
+    gap: 6px;
+}
+
+.category-list img {
+    width: 120px;
+    height: 120px;
+    border-radius: 20px;
+    background: #f2f3f7;
+    object-fit: cover;
+    display: block;
+}
+
+.category-list span {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Hover */
+.category-list a:hover span { color: #2584f7; }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .category-quick-nav { padding: 0 16px; }
+    .category-list { grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 16px; }
+}
+@media (max-width: 600px) {
+    .category-list { grid-template-columns: repeat(3, minmax(90px, 1fr)); }
+}

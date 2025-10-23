@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="coupon_policy">
+
+    <!-- 전체 목록 -->
+    <select id="selectAll" resultType="mybatis.vo.CP_policyVO">
+        SELECT * FROM coupon_policy ORDER BY policy_id DESC
+    </select>
+
+    <!-- 페이징 전체 조회 -->
+    <select id="selectAllPaging" resultType="mybatis.vo.CP_policyVO" parameterType="map">
+        SELECT * FROM coupon_policy
+        ORDER BY policy_id DESC
+        LIMIT #{startRow}, #{pageSize}
+    </select>
+
+    <!-- 전체 개수 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM coupon_policy
+    </select>
+
+    <!-- 검색 + 페이징 (화이트리스트) -->
+    <select id="selectBySearch" resultType="mybatis.vo.CP_policyVO" parameterType="map">
+        SELECT *
+        FROM coupon_policy
+        <where>
+            <choose>
+                <!-- 1) 쿠폰명 LIKE -->
+                <when test="searchType == 'p_name' and searchKeyword != null and searchKeyword != ''">
+                    p_name LIKE CONCAT('%', #{searchKeyword}, '%')
+                </when>
+                <!-- 2) 설명 LIKE -->
+                <when test="searchType == 'p_text' and searchKeyword != null and searchKeyword != ''">
+                    p_text LIKE CONCAT('%', #{searchKeyword}, '%')
+                </when>
+                <!-- 3) 발급조건 (정확매칭, autoCondCode를 사용) -->
+                <when test="searchType == 'p_auto_condition' and autoCondCode != null and autoCondCode != ''">
+                    p_auto_condition = #{autoCondCode}
+                </when>
+                <!-- 그 외엔 조건 없이 전체 -->
+                <otherwise>
+                    1=1
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY policy_id DESC
+        LIMIT #{startRow}, #{pageSize}
+    </select>
+
+    <select id="countBySearch" resultType="int" parameterType="map">
+        SELECT COUNT(*) FROM coupon_policy
+        <where>
+            <choose>
+                <when test="searchType == 'p_name' and searchKeyword != null and searchKeyword != ''">
+                    p_name LIKE CONCAT('%', #{searchKeyword}, '%')
+                </when>
+                <when test="searchType == 'p_text' and searchKeyword != null and searchKeyword != ''">
+                    p_text LIKE CONCAT('%', #{searchKeyword}, '%')
+                </when>
+                <when test="searchType == 'p_auto_condition' and autoCondCode != null and autoCondCode != ''">
+                    p_auto_condition = #{autoCondCode}
+                </when>
+                <otherwise>
+                    1=1
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+
+    <!-- 단건조회(옵션) -->
+    <select id="selectById" resultType="mybatis.vo.CP_policyVO" parameterType="long">
+        SELECT * FROM coupon_policy WHERE policy_id = #{policy_id}
+    </select>
+
+    <!-- INSERT: 빈 문자열은 NULL로 변환 -->
+    <insert id="insert" parameterType="mybatis.vo.CP_policyVO"
+            useGeneratedKeys="true" keyProperty="policy_id">
+        INSERT INTO coupon_policy
+        (p_name, p_type, p_discount_value, p_min_price, p_text,
+        p_target_type, p_start_date, p_end_date, p_auto_condition, p_valid_days)
+        VALUES
+        (#{p_name}, #{p_type}, #{p_discount_value}, #{p_min_price}, #{p_text},
+        #{p_target_type},
+        NULLIF(#{p_start_date}, ''),  <!-- '' -> NULL -->
+        NULLIF(#{p_end_date}, ''),    <!-- '' -> NULL -->
+        #{p_auto_condition},
+        NULLIF(#{p_valid_days}, '')   <!-- '' -> NULL -->
+        )
+    </insert>
+
+    <!-- UPDATE -->
+<!--  NULL if 함수 2개 비교해서 같으면 null 다르면 첫번쨰 -->
+    <update id="update" parameterType="mybatis.vo.CP_policyVO">
+        UPDATE coupon_policy
+        SET
+        p_name          = #{p_name},
+        p_type          = #{p_type},
+        p_discount_value = #{p_discount_value},
+        p_min_price     = #{p_min_price},
+        p_text          = #{p_text},
+        p_target_type   = #{p_target_type},
+        p_start_date    = NULLIF(#{p_start_date}, ''),
+        p_end_date      = NULLIF(#{p_end_date}, ''),
+        p_auto_condition = #{p_auto_condition},
+        p_valid_days    = NULLIF(#{p_valid_days}, '')
+        WHERE policy_id = #{policy_id}
+    </update>
+
+    <!-- 삭제 (배열) -->
+    <delete id="deleteByIds" parameterType="int[]">
+        DELETE FROM coupon_policy
+        WHERE policy_id IN
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

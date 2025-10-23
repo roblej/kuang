@@ -1,0 +1,313 @@
+/* KREAM 회원가입 페이지 스타일 */
+
+/* 모든 요소의 margin과 padding을 초기화하고, box-sizing을 border-box로 설정하여 패딩과 보더가 너비에 포함되도록 합니다. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* body 스타일: 폰트, 배경색, 기본 글자색을 설정합니다. */
+body {
+    font-family: 'Noto Sans KR', sans-serif; /* Noto Sans KR 폰트 사용 */
+    background-color: #f8f9fa; /* 연한 회색 배경색 */
+    color: #333; /* 어두운 회색 글자색 */
+}
+
+/* container 스타일: 최대 너비를 500px로 제한하고, 가운데 정렬하며, 좌우 패딩을 설정합니다. */
+.container {
+    max-width: 500px; /* 최대 너비 */
+    margin: 50px auto; /* 상하 50px, 좌우 auto (가운데 정렬) */
+    padding: 0 20px; /* 좌우 패딩 */
+}
+
+/* join-form 스타일: 흰색 배경, 둥근 모서리, 그림자 효과, 내부 패딩을 설정합니다. */
+.join-form {
+    background: white; /* 흰색 배경 */
+    border-radius: 12px; /* 둥근 모서리 */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* 그림자 효과 */
+    padding: 40px; /* 내부 패딩 */
+}
+
+/* logo-section 스타일: 로고와 부제목을 가운데 정렬하고 하단 여백을 추가합니다. */
+.logo-section {
+    text-align: center; /* 가운데 정렬 */
+    margin-bottom: 30px; /* 하단 여백 */
+}
+
+/* logo 스타일: 로고 텍스트의 크기, 굵기, 색상을 설정합니다. */
+.logo {
+    font-size: 2rem; /* 글자 크기 */
+    font-weight: 700; /* 글자 굵기 (매우 굵게) */
+    color: #000; /* 검정색 */
+    margin-bottom: 8px; /* 하단 여백 */
+}
+
+/* subtitle 스타일: 부제목 텍스트의 크기, 색상, 굵기를 설정합니다. */
+.subtitle {
+    font-size: 1rem; /* 글자 크기 */
+    color: #666; /* 회색 */
+    font-weight: 400; /* 글자 굵기 (보통) */
+}
+
+/* join-form-content 스타일: 폼 요소들을 세로로 정렬하고 간격을 설정합니다. */
+.join-form-content {
+    display: flex; /* Flexbox 사용 */
+    flex-direction: column; /* 세로 정렬 */
+    gap: 20px; /* 요소 간 간격 */
+}
+
+/* form-group 스타일: 각 입력 필드 그룹을 세로로 정렬하고 간격을 설정합니다. */
+.form-group {
+    display: flex; /* Flexbox 사용 */
+    flex-direction: column; /* 세로 정렬 */
+    gap: 6px; /* 요소 간 간격 */
+}
+
+/* form-group label 스타일: 라벨 텍스트의 크기, 굵기, 색상을 설정합니다. */
+.form-group label {
+    font-size: 0.9rem; /* 글자 크기 */
+    font-weight: 500; /* 글자 굵기 */
+    color: #333; /* 어두운 회색 */
+}
+
+/* form-group input 스타일: 모든 입력 필드의 패딩, 보더, 둥근 모서리, 폰트 크기, 전환 효과를 설정합니다. */
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="email"],
+.form-group input[type="date"] {
+    padding: 12px 16px; /* 내부 패딩 */
+    border: 1px solid #ddd; /* 얇은 회색 보더 */
+    border-radius: 8px; /* 둥근 모서리 */
+    font-size: 0.95rem; /* 폰트 크기 */
+    transition: border-color 0.2s ease; /* 보더 색상 변경 시 부드러운 전환 */
+}
+
+/* form-group input focus 스타일: 입력 필드 포커스 시 아웃라인 제거 및 보더 색상 변경 */
+.form-group input:focus {
+    outline: none; /* 아웃라인 제거 */
+    border-color: #000; /* 보더 색상을 검정색으로 변경 */
+}
+
+/* form-group input placeholder 스타일: 플레이스홀더 텍스트 색상 설정 */
+.form-group input::placeholder {
+    color: #999; /* 회색 플레이스홀더 텍스트 */
+}
+
+/* input-with-button 스타일: 입력 필드와 버튼을 가로로 정렬하고 간격을 설정합니다. */
+.input-with-button {
+    display: flex; /* Flexbox 사용 */
+    gap: 10px; /* 요소 간 간격 */
+    align-items: flex-end; /* 하단 정렬 */
+}
+
+/* input-with-button 내 input 스타일: 입력 필드가 남은 공간을 모두 차지하도록 합니다. */
+.input-with-button input {
+    flex: 1; /* 남은 공간을 채움 */
+}
+.findAddress {
+    padding: 12px 16px; /* 내부 패딩 */
+    background: #000; /* 검정색 배경 */
+    color: white; /* 흰색 글자 */
+    border: none; /* 보더 없음 */
+    border-radius: 8px; /* 둥근 모서리 */
+    font-size: 0.9rem; /* 폰트 크기 */
+    font-weight: 500; /* 글자 굵기 */
+    cursor: pointer; /* 포인터 커서 */
+    transition: background-color 0.2s ease; /* 배경색 변경 시 부드러운 전환 */
+    white-space: nowrap; /* 텍스트 줄바꿈 방지 */
+}
+
+
+/* check-btn hover 스타일: 확인 버튼 호버 시 배경색 변경 */
+.findAddress:hover {
+    background: #333; /* 어두운 회색 배경 */
+}
+/* check-btn 스타일: 확인 버튼의 패딩, 배경색, 글자색, 보더, 둥근 모서리, 폰트, 커서, 전환 효과를 설정합니다. */
+.check-btn {
+    padding: 12px 16px; /* 내부 패딩 */
+    background: #000; /* 검정색 배경 */
+    color: white; /* 흰색 글자 */
+    border: none; /* 보더 없음 */
+    border-radius: 8px; /* 둥근 모서리 */
+    font-size: 0.9rem; /* 폰트 크기 */
+    font-weight: 500; /* 글자 굵기 */
+    cursor: pointer; /* 포인터 커서 */
+    transition: background-color 0.2s ease; /* 배경색 변경 시 부드러운 전환 */
+    white-space: nowrap; /* 텍스트 줄바꿈 방지 */
+}
+
+/* check-btn hover 스타일: 확인 버튼 호버 시 배경색 변경 */
+.check-btn:hover {
+    background: #333; /* 어두운 회색 배경 */
+}
+
+/* radio-group 스타일: 라디오 버튼 그룹을 가로로 정렬하고 간격을 설정합니다. */
+.radio-group {
+    display: flex; /* Flexbox 사용 */
+    gap: 20px; /* 요소 간 간격 */
+    margin-top: 8px; /* 상단 여백 */
+}
+
+/* radio-label 스타일: 라디오 버튼 라벨을 가로로 정렬하고 간격을 설정하며, 커서와 폰트를 설정합니다. */
+.radio-label {
+    display: flex; /* Flexbox 사용 */
+    align-items: center; /* 세로 가운데 정렬 */
+    gap: 6px; /* 요소 간 간격 */
+    cursor: pointer; /* 포인터 커서 */
+    font-size: 0.95rem; /* 폰트 크기 */
+    color: #333; /* 어두운 회색 */
+}
+
+/* radio-label input[type="radio"] 스타일: 기본 라디오 버튼 숨기기 */
+.radio-label input[type="radio"] {
+    display: none; /* 기본 라디오 버튼 숨기기 */
+}
+
+/* radio-custom 스타일: 커스텀 라디오 버튼의 크기, 보더, 둥근 모서리, 위치를 설정합니다. */
+.radio-custom {
+    width: 18px; /* 너비 */
+    height: 18px; /* 높이 */
+    border: 2px solid #ddd; /* 얇은 회색 보더 */
+    border-radius: 50%; /* 원형 */
+    position: relative; /* 자식 요소의 위치 지정을 위한 기준 */
+    transition: border-color 0.2s ease; /* 보더 색상 변경 시 부드러운 전환 */
+}
+
+/* radio-label input[type="radio"]:checked + .radio-custom 스타일: 라디오 버튼 선택 시 커스텀 라디오 버튼의 보더 및 배경색 변경 */
+.radio-label input[type="radio"]:checked + .radio-custom {
+    border-color: #000; /* 보더 색상을 검정색으로 변경 */
+    background: #000; /* 배경색을 검정색으로 변경 */
+}
+
+/* radio-label input[type="radio"]:checked + .radio-custom::after 스타일: 라디오 버튼 선택 시 중앙에 작은 흰색 원 표시 */
+.radio-label input[type="radio"]:checked + .radio-custom::after {
+    content: ''; /* 내용 */
+    position: absolute; /* 절대 위치 */
+    top: 50%; /* 상단에서 50% */
+    left: 50%; /* 왼쪽에서 50% */
+    transform: translate(-50%, -50%); /* 중앙 정렬 */
+    width: 6px; /* 너비 */
+    height: 6px; /* 높이 */
+    background: white; /* 흰색 배경 */
+    border-radius: 50%; /* 원형 */
+}
+
+/* submit-btn 스타일: 제출 버튼의 너비, 패딩, 배경색, 글자색, 보더, 둥근 모서리, 폰트, 커서, 전환 효과를 설정합니다. */
+.submit-btn {
+    width: 100%; /* 너비 100% */
+    padding: 16px; /* 내부 패딩 */
+    background: #000; /* 검정색 배경 */
+    color: white; /* 흰색 글자 */
+    border: none; /* 보더 없음 */
+    border-radius: 8px; /* 둥근 모서리 */
+    font-size: 1rem; /* 폰트 크기 */
+    font-weight: 600; /* 글자 굵기 */
+    cursor: pointer; /* 포인터 커서 */
+    transition: background-color 0.2s ease; /* 배경색 변경 시 부드러운 전환 */
+    margin-top: 10px; /* 상단 여백 */
+}
+
+/* submit-btn hover 스타일: 제출 버튼 호버 시 배경색 변경 */
+.submit-btn:hover {
+    background: #333; /* 어두운 회색 배경 */
+}
+
+/* login-link 스타일: 로그인 링크 섹션의 가운데 정렬, 상단 여백, 상단 보더를 설정합니다. */
+.login-link {
+    text-align: center; /* 가운데 정렬 */
+    margin-top: 25px; /* 상단 여백 */
+    padding-top: 20px; /* 상단 패딩 */
+    border-top: 1px solid #eee; /* 얇은 회색 상단 보더 */
+}
+
+/* login-link p 스타일: 로그인 링크 문단의 글자색과 크기를 설정합니다. */
+.login-link p {
+    color: #666; /* 회색 글자 */
+    font-size: 0.9rem; /* 글자 크기 */
+}
+
+/* login-link a 스타일: 로그인 링크 텍스트의 색상, 밑줄 제거, 굵기를 설정합니다. */
+.login-link a {
+    color: #000; /* 검정색 */
+    text-decoration: none; /* 밑줄 제거 */
+    font-weight: 500; /* 글자 굵기 */
+}
+
+/* login-link a hover 스타일: 로그인 링크 호버 시 밑줄 추가 */
+.login-link a:hover {
+    text-decoration: underline; /* 밑줄 추가 */
+}
+
+/* 반응형 디자인 */
+
+/* 768px 이하 화면에 대한 스타일 */
+@media (max-width: 768px) {
+    /* container 스타일: 상하 여백과 좌우 패딩을 조절합니다. */
+    .container {
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    /* join-form 스타일: 내부 패딩을 조절합니다. */
+    .join-form {
+        padding: 30px 20px;
+    }
+
+    /* logo 스타일: 로고 글자 크기를 조절합니다. */
+    .logo {
+        font-size: 1.8rem;
+    }
+
+    /* input-with-button 스타일: 입력 필드와 버튼을 세로로 정렬하고 간격을 조절합니다. */
+    .input-with-button {
+        flex-direction: column; /* 세로 정렬 */
+        gap: 8px; /* 간격 조절 */
+    }
+
+    /* check-btn 스타일: 확인 버튼의 너비를 100%로 설정합니다. */
+    .check-btn {
+        width: 100%; /* 너비 100% */
+    }
+
+    /* radio-group 스타일: 라디오 버튼 그룹을 세로로 정렬하고 간격을 조절합니다. */
+    .radio-group {
+        flex-direction: column; /* 세로 정렬 */
+        gap: 12px; /* 간격 조절 */
+    }
+}
+
+/* 480px 이하 화면에 대한 스타일 */
+@media (max-width: 480px) {
+    /* container 스타일: 상하 여백과 좌우 패딩을 더 조절합니다. */
+    .container {
+        margin: 20px auto;
+        padding: 0 10px;
+    }
+
+    /* join-form 스타일: 내부 패딩을 더 조절합니다. */
+    .join-form {
+        padding: 25px 15px;
+    }
+
+    /* logo 스타일: 로고 글자 크기를 더 조절합니다. */
+    .logo {
+        font-size: 1.6rem;
+    }
+
+    /* 입력 필드 스타일: 패딩과 폰트 크기를 더 조절합니다. */
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group input[type="email"],
+    .form-group input[type="date"] {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+    /* 버튼 스타일: 패딩과 폰트 크기를 더 조절합니다. */
+    .check-btn,
+    .submit-btn {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+}

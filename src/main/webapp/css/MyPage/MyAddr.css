@@ -1,0 +1,165 @@
+.container {
+    display: flex;
+    max-width: 1264px !important;
+    margin: 0 auto;
+}
+.main {
+    max-width: 960px !important;
+    flex: 1;
+}
+.info-section {
+    margin-bottom: 30px;
+    margin-left: 20px;
+}
+.info-section h3 {
+    font-size: 18px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+}
+.box {
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fff;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+.info-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    justify-content: space-between; /* 양 끝 정렬 */
+}
+.edit-btn {
+    padding: 5px 10px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    margin-right: 5px;
+}
+.info-row.between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.addr-text {
+    flex: 1;
+    color: #333;
+    line-height: 1.6;
+}
+
+.addr-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.edit-btn.big-btn {
+    padding: 0 20px;
+    width: 82px;
+    height: 36px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #ccc;
+    cursor: pointer;
+}
+#content_title{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.text_color{
+    color: #666;
+}
+.input_none{
+    outline: none;
+    box-shadow: none;
+    border-color: transparent;
+}
+/*#addressDialog input {*/
+/*    border: none;               !* 기본 테두리 제거 *!*/
+/*    border-bottom: 1px solid #ebebeb; !* 아래쪽 선만 남김 (두께, 색상 조절 가능) *!*/
+/*    outline: none;              !* 클릭 시 생기는 파란 테두리 제거 *!*/
+/*    padding: 5px 0;             !* 위아래 여백 조정 *!*/
+/*    background: transparent;    !* 배경 투명 (필요 시) *!*/
+/*    font-size: 16px;            !* 글자 크기 *!*/
+/*    width: 100%;*/
+/*}*/
+.input-block{
+    border: none;               /* 기본 테두리 제거 */
+    border-bottom: 1px solid #ebebeb; /* 아래쪽 선만 남김 (두께, 색상 조절 가능) */
+    outline: none;              /* 클릭 시 생기는 파란 테두리 제거 */
+    padding: 5px 0;             /* 위아래 여백 조정 */
+    background: transparent;    /* 배경 투명 (필요 시) */
+    font-size: 16px;            /* 글자 크기 */
+    width: 100%;
+}
+.input-zip{
+    display: flex;
+    border-bottom: 1px solid #ebebeb;
+    position: relative;
+}
+/* dialog */
+/* 다이얼로그 전체 박스 */
+.ui-dialog {
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    border: none;
+}
+
+/* 제목 영역 */
+.ui-dialog .ui-dialog-titlebar {
+    background: #fff;
+    border: none;
+    padding: 12px 16px;
+    font-weight: bold;
+    font-size: 16px;
+    color: #333;
+}
+
+/* 닫기 X 버튼 */
+.ui-dialog .ui-dialog-titlebar-close {
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    color: #666;
+}
+
+/* 컨텐츠 영역 */
+.ui-dialog .ui-dialog-content {
+    padding: 20px;
+    font-size: 14px;
+}
+
+/* 버튼 영역 */
+.ui-dialog .ui-dialog-buttonpane {
+    border-top: 1px solid #eee;
+    padding: 12px 16px;
+    text-align: right;
+}
+
+.ui-dialog .ui-dialog-buttonpane button {
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.ui-dialog { border-radius: 12px !important; }
+.search-zip-btn {
+    padding: 0 20px;
+    width: 95px;
+    height: 35px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    position: absolute;
+    right: 0;
+}

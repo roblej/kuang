@@ -1,0 +1,192 @@
+.container{display:flex;}
+.main{flex:1;padding:20px;}
+/* 탭 */
+.tabs{display:flex;border-bottom:1px solid #ddd;margin-bottom:20px}
+.tab{flex:1;text-align:center;padding:10px 0;color:#888;cursor:pointer}
+.tab.active{color:#333;font-weight:bold;border-bottom:2px solid #000;margin-bottom:-1px}
+/* 카드 공통 (위시리스트 톤) */
+.card{border:1px solid #ccc;border-radius:8px;background:#fff;padding:16px;margin-bottom:20px}
+.card-title{font-weight:bold; position: relative; padding: 0}
+.delete-btn{margin-left:470px;margin-top:-10px}
+
+/*버튼*/
+.edit-btn.big-btn {
+    padding: 0 20px;
+    width: 100px;
+    height: 36px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    /* 이 부분 삭제 */
+    /* position: absolute;
+    right: 16px;
+    top: 16px; */
+}
+/* 내용 영역 */
+.content-area{display:none;flex-direction:column}
+.content-area.active{display:flex}
+.row{margin-top:10px}
+.content{}
+.flexing{display: flex;
+    align-items: center; /* 세로 방향으로 중앙 정렬합니다. (필요에 따라) */}
+.thumb{width:150px;height:150px;object-fit:cover;border:1px solid #eee;border-radius:6px}
+.empty{border:1px dashed #ccc;border-radius:8px;padding:24px;text-align:center;color:#666;background:#fafafa}
+.total{margin-top:8px;font-weight:bold;text-align:right}
+.button-row + .button-row {
+    margin-top: 8px;
+}
+/* 리뷰 메타 */
+.meta{color:#666;font-size:14px;margin-top:6px}
+/* 작성 버튼 묶음 */
+.btn-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* 버튼 사이의 수직 간격 */
+    margin-left: auto; /* 이 요소를 오른쪽 끝으로 밀어냄 */
+    align-items: flex-end; /* 버튼 자체를 오른쪽 정렬 */
+}
+.item{display: flex;
+    position: relative;
+    padding: 16px 16px 16px;
+    margin-bottom:10px;
+    background-color: white;
+    border: 1px solid #ebebeb;
+    border-radius: 2px}
+.grey-font{color: #999999}
+.cm_date{position: absolute; right: 10px}
+#delete_review{display: inline-block;        /* 크기 조절 가능하게 */
+    border-bottom: 1px solid #999999;
+    cursor: pointer;              /* 마우스 올리면 손가락 모양 */
+    user-select: none;            /* 드래그 방지 */
+    transition: background-color 0.2s; /* 색상 변화 부드럽게 */
+    position: absolute;
+    right: 0;
+    font-size: 13px;
+}
+.row-container{
+    display: flex;
+    position: relative;
+}
+
+/* 상품 이미지 a, 텍스트 a 공통: 밑줄/색 고정 */
+a.link-product,
+a.product-link {
+    text-decoration: none !important;
+    color: inherit !important;
+}
+a.link-product:hover,
+a.product-link:hover,
+a.link-product:visited,
+a.product-link:visited,
+a.link-product:active,
+a.product-link:active,
+a.link-product:focus,
+a.product-link:focus {
+    text-decoration: none !important;
+    color: inherit !important; /* 클릭 후에도 색 유지 */
+    outline: none;
+}
+/* “적립금 500포인트”에서 500만 파란색 */
+.point-blue { color: #0d6efd; }
+
+
+
+/* 내용과 버튼 사이 간격 */
+.row-container { margin-bottom: 10px; }
+
+/* 버튼 줄 정렬: 왼쪽에 나란히 */
+.card-actions{
+    display:flex;
+    gap:8px;
+    justify-content:flex-start;  /* 오른쪽으로 밀고 싶으면 flex-end */
+    align-items:center;
+    margin-top:8px;
+}
+
+/* 이전 강제 마진/포지션 영향 제거 */
+.card .edit-btn, .card .delete-btn { position: static; margin: 0; }
+.delete-btn { margin-left: 0 !important; margin-top: 0 !important; }
+
+/* 버튼 톤 */
+.btn.small{
+    padding:6px 10px;
+    font-size:12px;
+    line-height:1;
+    border:1px solid #ccc;
+    border-radius:6px;
+    background:#fff;
+    cursor:pointer;
+}
+.btn.small:hover{ background:#f6f6f6; }
+.btn.small.danger{ border-color:#e55; color:#e55; }
+.btn.small.danger:hover{ background:#ffecec; }
+
+/* ================갤러리 css==============*/
+/* 리뷰 갤러리 공통 */
+.rv-gallery {
+    display:flex; flex-wrap:wrap; gap:6px; max-width:420px;
+}
+.rv-thumb {
+    position:relative; width:90px;
+    height:90px;border:1px solid #ddd;
+    border-radius:8px; overflow:hidden;
+}
+.rv-thumb img {
+    width:100%; height:100%;
+    object-fit:cover; display:block;
+}
+.rv-more {
+    position:absolute; inset:0;
+    display:flex;align-items:center;
+    justify-content:center;background:rgba(0,0,0,0.45);
+    color:#fff; font-weight:700;
+    font-size:14px;
+}
+.rv-noimg {
+    color:#aaa;
+    font-style:italic;
+}
+
+#preview{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px
+}
+.preview-cell{
+    position:relative;
+    width:120px;height:120px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    overflow:hidden
+}
+.preview-cell img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block
+}
+.preview-cell button.rv-del
+{
+    position:absolute;top:4px;
+    right:4px;
+    width:24px;height:24px;
+    border:none;
+    border-radius:50%;
+    background:rgba(0,0,0,.6);
+    color:#fff;cursor:pointer;
+    z-index:10; pointer-events:auto;   /* 클릭 안 먹던 원인 방지 */
+}
+
+/*스타일리뷰 글자 스타일*/
+.badge-style{
+    display:inline-block;
+    padding:2px 8px;
+    font-size:12px;
+    border-radius:999px;
+    background:#111;
+    color:#fff;
+    margin-right:8px;
+}

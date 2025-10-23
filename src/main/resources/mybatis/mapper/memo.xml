@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="memo">
+
+    <!-- ========================= 메모 =================-->
+    <!-- 해당 회원의 메모 존재 여부 확인 -->
+    <select id="countMemoByMbIdx" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM memo WHERE mb_idx = #{mb_idx}
+    </select>
+    <!--  메모 삽입-->
+    <insert id="insertMemo" parameterType="mybatis.vo.MemoVO">
+        INSERT INTO memo (ad_idx, mb_idx, memo, memo_date)
+        VALUES (#{ad_idx}, #{mb_idx}, #{memo}, NOW())
+    </insert>
+
+    <!-- 메모 수정 -->
+    <update id="updateMemo" parameterType="mybatis.vo.MemoVO">
+        UPDATE memo
+        SET memo = #{memo}, memo_date = NOW()
+        WHERE mb_idx = #{mb_idx}
+    </update>
+
+    <!-- 메모 불러오기 (문자열만 반환) -->
+    <select id="getMemoByMbIdx" parameterType="String" resultType="String">
+        SELECT memo FROM memo WHERE mb_idx = #{mb_idx}
+    </select>
+
+</mapper>

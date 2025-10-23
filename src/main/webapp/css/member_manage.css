@@ -1,0 +1,310 @@
+/* 전체 컨테이너: 사이드바 + 메인 영역을 flex로 배치 */
+.member-container {
+    display: flex;                              /* 좌우로 나란히 배치 */
+    font-family: 'Noto Sans KR', sans-serif;    /* 본문 폰트 설정 */
+    background-color: #f5f6f7;
+    min-height: 100vh;                          /* 화면 높이만큼 최소 높이 */
+}
+
+/* === 사이드바 스타일 === */
+.member-sidebar {
+    width: 230px;
+    background-color: #fff;
+    padding: 20px;
+    border-right: 1px solid #ddd;                   /* 우측 경계선 */
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);      /* 그림자 */
+}
+
+/* 사이드바 제목 */
+.member-sidebar h3 {
+    font-size: 15px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+/* 사이드바 그룹 리스트 기본 스타일 */
+.group-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.group-list li {
+    padding: 8px 0;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.group-list li a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+/* 메인 콘텐츠 영역: 툴바 + 테이블 등을 세로로 배치 */
+.member-main {
+    display: flex;
+    /*display: block;
+    width: 100%;*/
+    flex-direction: column;     /* 위에서 아래 순으로 쌓기 */
+    gap: 10px;                  /* 요소 간 간격 */
+    flex: 1;                    /* 남은 가로 공간 채우기 */
+    padding: 30px;
+}
+
+/* 툴바: 검색 폼 과 사용자 액션 버튼 배치 */
+.member-toolbar {
+    display: flex;             /* 가로 배치 */
+    justify-content: space-between; /* 양 끝 정렬 */
+    align-items: flex-start;   /* 위쪽 기준 정렬 */
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+/* 검색 폼 내부: select, input, button 가로 정렬 */
+.member-toolbar form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 검색 옵션 박스 (select) 스타일 */
+.member-toolbar select {
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    /*appearance: none;  기본 화살표 제거 */
+    cursor: pointer;
+}
+
+/* select 내부 옵션 텍스트 스타일 */
+.member-toolbar select option {
+    padding: 4px 10px;
+    font-size: 14px;
+    color: #333;
+    background-color: #fff;
+}
+
+/* 검색어 입력창 스타일 */
+.member-toolbar input[type="text"] {
+    width: 220px;
+    padding: 6px 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* 검색 버튼 스타일 */
+.member-toolbar .search-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    background-color: #6c757d;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* 사용자 추가 및 삭제 버튼들 */
+.member-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.member-actions button {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    background-color: #6c757d;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* 테이블 래퍼: 내용이 넘칠 때 스크롤 처리 */
+.member-table-wrapper {
+    width: 100%;
+    overflow-x: auto;          /* 가로 스크롤 */
+}
+
+/* 테이블 본체 */
+.member-table {
+    width: 100%;
+    min-width: 1000px;          /* 최소 가로폭 확보 */
+    max-width: none;
+    border-collapse: collapse;  /* 셀 경계선 합침 */
+    background-color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    table-layout: fixed; /* 테이블 안흔들거리게 고정 */
+}
+
+/* 레이아웃 고정(반드시 있어야 width가 먹음) */
+.main-dashboard .member-table {
+    table-layout: fixed !important;
+}
+/*각 열마다 사이즈 지정해줌 이거 없응면 elipse처리 안됨*/
+/*컨테이너가 1280이라 1000이 아닌 1000-280인 720으로 통일*/
+.member-table th:nth-child(1), .member-table td:nth-child(1){ width: 30px; }   /* 체크 */
+.member-table th:nth-child(2), .member-table td:nth-child(2){ width: 60px; }   /* 이름 */
+.member-table th:nth-child(3), .member-table td:nth-child(3){ width: 80px; }   /* 아이디 */
+.member-table th:nth-child(4), .member-table td:nth-child(4){ width: 130px; }  /* 이메일 */
+.member-table th:nth-child(5), .member-table td:nth-child(5){ width: 60px; }   /* 쇼핑등급 */
+.member-table th:nth-child(6), .member-table td:nth-child(6){ width: 80px; }   /* 생년월일 */
+.member-table th:nth-child(7), .member-table td:nth-child(7){ width: 80px; }   /* 가입일 */
+.member-table th:nth-child(8), .member-table td:nth-child(8){ width: 80px; }   /* 적립금 */
+.member-table th:nth-child(9), .member-table td:nth-child(9){ width: 90px; }   /* 누적금액 */
+.member-table th:nth-child(10), .member-table td:nth-child(10){ width: 30px; } /* 메모 */
+.member-table th:nth-child(11), .member-table td:nth-child(11){ width: 30px; } /* 관리 */
+
+/*숫자 우측 정렬 가독성 좋아짐*/
+.member-table th:nth-child(8), .member-table td:nth-child(8),
+.member-table th:nth-child(9), .member-table td:nth-child(9){
+    text-align: right;
+    padding-right: 14px;
+    font-variant-numeric: tabular-nums; /* 숫자 폭 균일(지원 브라우저에서) */
+}
+/*이페이지에서 컨텐츠 폭 제한 해제 1280px로나오는무넺*/
+.main-dashboard,
+.dashboard-container,
+.member-main {
+    max-width: 1280px !important;   /* 템플릿 기본과 맞춤 */
+    width: auto !important;
+    margin: 0 auto !important;      /* 가운데 정렬 복구 */
+}
+
+/* 헤더 배경색 */
+.member-table thead {
+    background-color: #f1f3f5;
+}
+
+/* 칸 공통 스타일 텍스트 넘치면 ellipsis해버림 */
+.member-table th,
+.member-table td {
+    padding: 12px;
+    border: 1px solid #dee2e6;
+    text-align: center;
+    font-size: 14px;
+    white-space: nowrap;       /* 줄바꿈 금지 */
+    overflow: hidden;          /* 넘친 텍스트 숨김 */
+    text-overflow: ellipsis;   /* 말줄임표 */
+}
+
+/* 메모 아이콘 스타일 */
+.memo-icon {
+    cursor: pointer;
+    font-size: 16px;
+    color: #007bff;
+}
+
+/* 테이블 내 버튼 스타일 */
+.member-table button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/*정지쪽에서 버튼 스타일*/
+.btn-group .btn {
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    text-decoration: none;
+    border-radius: 4px;
+    margin-right: 5px;
+    font-size: 14px;
+}
+
+.btn-group .btn:hover {
+    background-color: #f5f5f5;
+}
+
+.btn.active {
+    background-color: #007bff;
+    color: white;
+}
+
+/*=======================하단의 페이지 css=======================*/
+/* 전체 wrapper: 하단 중앙 배치 */
+.pagination-wrapper {
+    position: fixed;       /* 하단 고정 */
+    bottom: 0px;
+    left: 120px;
+    width: 100%;
+    background-color: #f5f6f7;  /* */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 0;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05); /* 위쪽 그림자 */
+    z-index: 1000;         /* 다른 요소보다 위에 보이도록 */
+}
+
+/* 내부 컨테이너 페이징 번호와 이동폼임*/
+.pagination-container {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+/* 페이지 번호 버튼  */
+.pagination {
+    list-style: none;
+    display: flex;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination li a {
+    display: block;
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.pagination li a:hover {
+    background-color: #f0f0f0;
+}
+
+.pagination li.active a {
+    background-color: #1a3e6d;
+    color: white;
+    font-weight: bold;
+    border-color: #1a3e6d;
+}
+
+/* 페이지 이동 form */
+.goto-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.goto-form input[type="number"] {
+    width: 50px;
+    padding: 4px 6px;
+    font-size: 13px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.goto-form button {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    background-color: #1a3e6d;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.goto-form button:hover {
+    background-color: #16365e;
+}

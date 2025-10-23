@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="comm">
+    <select id="list" resultType="mybatis.vo.MembersVO" parameterType="String">
+
+    </select>
+    <!-- 리뷰 작성 -->
+    <insert id="write" parameterType="Map">
+        INSERT INTO comment(cm_member_idx, cm_products_idx, cm_star, cm_img_url, cm_date, cm_content, cm_edit,
+        cm_visible)
+        VALUES (#{cm_member_idx}, #{cm_products_idx}, #{cm_star}, #{cm_img_url}, NOW(), #{cm_content}, #{cm_edit},
+        #{cm_visible})
+    </insert>
+    <!-- 내가 쓴 리뷰 목록 5,1둘다 보이게-->
+    <select id="get_review" parameterType="String" resultType="mybatis.vo.CommVO">
+        SELECT c.*, p.pd_idx, p.pd_name, p.pd_img_url, p.pd_brand_name
+        FROM comment c
+        JOIN orders_item oi ON c.cm_oi_idx = oi.oi_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE c.cm_member_idx = #{mb_idx}
+        AND c.cm_category IN (0, 5)
+        AND c.cm_status = 0
+        ORDER BY cm_idx DESC;
+    </select>
+    <!--    products에서 pd_brand_name이 bname인 product들에 달린 comment들을 다 가져온다.-->
+    <!--    products의 pd_idx와 comment의 cm_products_idx랑 조인하고싶은데-->
+    <select id="getComm" resultType="mybatis.vo.CommWithProductVO"
+            parameterType="map">
+        SELECT
+        c.*,
+        m.mb_name,
+        p.pd_name, p.pd_brand_name
+        FROM
+        comment c
+        JOIN
+        products p ON c.cm_products_idx = p.pd_idx
+        JOIN
+        members m ON c.cm_member_idx = m.mb_idx
+        WHERE
+        p.pd_brand_name = #{bname}
+        AND
+        c.cm_category = #{searchType}
+        ORDER BY c.cm_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="getOneto" resultType="mybatis.vo.CommWithProductVO" parameterType="map">
+        SELECT
+        c.*,
+        m.mb_name,
+        p.pd_name, p.pd_brand_name
+        FROM
+        comment c
+        LEFT JOIN
+        products p ON c.cm_products_idx = p.pd_idx
+        JOIN
+        members m ON c.cm_member_idx = m.mb_idx
+        WHERE
+        c.cm_category = #{searchType}
+        ORDER BY c.cm_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+    <select id="getTotalCount" resultType="INT"
+            parameterType="map">
+        SELECT
+        COUNT(c.cm_idx)
+        FROM
+        comment c
+        JOIN
+        products p ON c.cm_products_idx = p.pd_idx
+        WHERE
+        p.pd_brand_name = #{bname}
+        AND
+        c.cm_category = #{searchType}
+    </select>
+
+    <select id="OnetogetTotalCount" resultType="INT"
+            parameterType="map">
+        SELECT
+        COUNT(c.cm_idx)
+        FROM
+        comment c
+        LEFT JOIN
+        products p ON c.cm_products_idx = p.pd_idx
+        WHERE
+        c.cm_category = #{searchType}
+    </select>
+    <!-- My 리뷰 & 문의 내역 삭제 cm_status = 1로 변경 -->
+    <update id="delete" parameterType="String">
+        UPDATE comment
+        SET cm_status = 1
+        WHERE cm_idx = #{cm_idx}
+    </update>
+
+    <!-- 답글/답변 추가 -->
+    <insert id="addReply" parameterType="map">
+        INSERT INTO comment (cm_content, m_id, cm_parent_idx, cm_date, cm_visible)
+        VALUES (#{cm_content}, #{m_id}, #{cm_parent_idx}, NOW(), '1')
+    </insert>
+
+    <!--  해당 상품에 달린 댓글(답글 포함) 목록 조회  -->
+    <select id="getProductComm" parameterType="map" resultType="mybatis.vo.CommExtVO">
+        SELECT
+        c.cm_idx,
+        c.cm_member_idx,
+        c.cm_products_idx,
+        c.cm_star,
+        c.cm_img_url,
+        c.cm_date,
+        c.cm_content,
+        c.cm_edit,
+        c.cm_visible,
+        m.mb_name  AS authorName,
+        p.pd_name,
+        p.pd_brand_name
+        FROM
+        comment c
+        JOIN members m  ON m.mb_idx = c.cm_member_idx
+        JOIN products p ON p.pd_idx = c.cm_products_idx
+        WHERE
+        p.pd_idx = #{pd_idx}
+        and cm_category = #{cm_category}
+        ORDER BY c.cm_date DESC
+    </select>
+
+
+    <!-- 내 주문의 특정 oi_idx가 리뷰를 쓸 수 있는지 검증 및 표시용 1건 조회 -->
+    <select id="selectReviewTarget" parameterType="map"
+            resultType="mybatis.vo.PurchaseListVO">
+        SELECT
+        o.or_idx, o.or_total_price, o.or_date, oi.oi_color, oi.oi_idx,
+        oi.oi_label, oi.oi_size, oi.oi_deli_status, p.pd_idx,          <!-- 상품 상세 이동용 -->
+        p.pd_name, p.pd_img_url, p.pd_brand_name, p.pd_price
+        FROM orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE o.or_mb_idx = #{mb_idx}
+        AND oi.oi_idx = #{oi_idx}
+        AND oi.oi_deli_status = 2
+        AND NOT EXISTS (
+        SELECT 1
+        FROM comment c
+        WHERE c.cm_member_idx = o.or_mb_idx
+        AND c.cm_category   = 0
+        AND c.cm_oi_idx     = oi.oi_idx
+        )
+        LIMIT 1
+    </select>
+
+    <!-- 중복 체크: 회원+주문아이템 이미 존재하면 안됨-->
+    <select id="existsReviewByMemberAndOi" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM comment
+        WHERE cm_member_idx = #{cm_member_idx}
+        AND cm_oi_idx = #{cm_oi_idx}
+        AND cm_category = 0
+        AND cm_status = 0
+    </select>
+
+    <!--   중복체크 : 스타일 리뷰-->
+    <select id="existsStyleReviewByMemberAndOi" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM comment
+        WHERE cm_member_idx = #{cm_member_idx}
+        AND cm_oi_idx     = #{cm_oi_idx}
+        AND cm_category   = 5
+        AND cm_status     = 0
+    </select>
+
+    <!-- 삽입 주문아이템과 연결함 -->
+    <insert id="writeWithOi" parameterType="map">
+        INSERT INTO comment (
+        cm_member_idx, cm_products_idx, cm_oi_idx,
+        cm_star, cm_img_url, cm_date, cm_content, cm_edit, cm_visible, cm_category, cm_status
+        )
+        VALUES (
+        #{cm_member_idx}, #{cm_products_idx}, #{cm_oi_idx},
+        #{cm_star}, #{cm_img_url}, NOW(), #{cm_content}, NULL, #{cm_visible}, 0, 0
+        )
+    </insert>
+    <!--  스타일리뷰저장 주문아이템과 연결-->
+    <insert id="writeStyleWithOi" parameterType="map">
+        INSERT INTO comment (
+        cm_member_idx, cm_products_idx, cm_oi_idx,
+        cm_star, cm_img_url, cm_date, cm_content, cm_edit, cm_visible, cm_category, cm_status
+        )
+        VALUES (
+        #{cm_member_idx}, #{cm_products_idx}, #{cm_oi_idx},
+        #{cm_star}, #{cm_img_url}, NOW(), #{cm_content}, NULL, 1, 5, 0
+        )
+    </insert>
+
+    <!-- 상품 상세에 노출용(공개/정상만) 비공개는 비공개 댓글입니다. 이처리 -->
+    <select id="getProductCommPublic" parameterType="map" resultType="map">
+        SELECT
+        c.cm_idx, c.cm_member_idx, c.cm_products_idx, c.cm_oi_idx,
+        c.cm_star, c.cm_img_url, c.cm_date, c.cm_content, c.cm_visible,
+        m.mb_name  AS authorName
+        FROM comment c
+        JOIN members m ON m.mb_idx = c.cm_member_idx
+        WHERE c.cm_products_idx = #{pd_idx}
+        AND c.cm_category = 0
+        AND c.cm_status = 0
+        AND c.cm_visible = 1
+        ORDER BY c.cm_date DESC
+    </select>
+
+    <!-- 내가 쓴 특정 리뷰 1건 + 상품 정보까지 받아옴 그래야 될거임 -->
+    <select id="getReviewOwn" parameterType="map" resultType="map">
+        SELECT
+        c.cm_idx, c.cm_member_idx, c.cm_star, c.cm_img_url, c.cm_content,
+        c.cm_visible, c.cm_date, c.cm_edit, c.cm_oi_idx, c.cm_products_idx,
+        p.pd_idx, p.pd_name, p.pd_img_url, p.pd_brand_name
+        FROM comment c
+        JOIN products p ON c.cm_products_idx = p.pd_idx
+        WHERE c.cm_idx = #{cm_idx}
+        AND c.cm_member_idx = #{mb_idx}
+        AND c.cm_category = 0
+        AND c.cm_status = 0
+        LIMIT 1
+    </select>
+    <!--    스타일리뷰 검증용 위에거 IN으로 (0,5) 다 넣었는데 안먹어서
+    그냥 새로 만듬-->
+    <select id="getStyleReviewOwn" parameterType="map" resultType="map">
+        SELECT
+        c.cm_idx, c.cm_member_idx, c.cm_star, c.cm_img_url, c.cm_content,
+        c.cm_visible, c.cm_date, c.cm_edit, c.cm_oi_idx, c.cm_products_idx,
+        p.pd_idx, p.pd_name, p.pd_img_url, p.pd_brand_name
+        FROM comment c
+        LEFT JOIN products p ON p.pd_idx = c.cm_products_idx
+        WHERE c.cm_idx = #{cm_idx}
+        AND c.cm_member_idx = #{mb_idx}
+        AND c.cm_category = 5
+        AND c.cm_status = 0
+        LIMIT 1
+    </select>
+
+    <!-- 리뷰 수정 포인트 지급은 안함...-->
+    <update id="updateReviewOwn" parameterType="map">
+        UPDATE comment
+        SET
+        cm_star    = #{cm_star},
+        cm_content = #{cm_content},
+        cm_visible = #{cm_visible},
+        <if test="cm_img_url != null">
+            cm_img_url = #{cm_img_url},
+        </if>
+        cm_edit    = NOW()
+        WHERE cm_idx = #{cm_idx}
+        AND cm_member_idx = #{mb_idx}
+        AND cm_category = 0
+        AND cm_status = 0
+    </update>
+
+    <!--스타일 리뷰 수정-->
+    <update id="updateStyleOwn" parameterType="map">
+        UPDATE comment
+        SET cm_content = #{cm_content},
+        cm_img_url = #{cm_img_url},
+        cm_edit    = NOW(),
+        cm_visible = 1,
+        cm_category= 5
+        WHERE cm_idx        = #{cm_idx}
+        AND cm_member_idx = #{mb_idx}
+        AND cm_status     = 0
+    </update>
+
+
+
+    <!-- 스타일 목록 조회 -->
+    <select id="styleList" resultType="mybatis.vo.CommExtVO">
+        SELECT
+        c.cm_idx,
+        c.cm_member_idx,
+        c.cm_products_idx,
+        c.cm_star,
+        c.cm_img_url,
+        c.cm_date,
+        c.cm_content,
+        c.cm_edit,
+        c.cm_visible,
+        c.cm_oi_idx,
+        m.mb_name  AS authorName,
+        p.pd_name,
+        p.pd_brand_name
+        FROM
+        comment c
+        JOIN members m  ON m.mb_idx = c.cm_member_idx
+        JOIN products p ON p.pd_idx = c.cm_products_idx
+        WHERE
+        c.cm_category = 5
+        AND c.cm_status = 0
+        AND c.cm_visible = 1
+        ORDER BY c.cm_date DESC, c.cm_idx DESC
+    </select>
+
+    <insert id="addQnA" parameterType="mybatis.vo.CommVO">
+        INSERT INTO comment(cm_member_idx, cm_products_idx, cm_content, cm_date, cm_category, cm_visible, cm_star)
+        VALUES (#{cm_member_idx}, #{cm_products_idx}, #{cm_content}, NOW(), 1, #{cm_visible},5)
+    </insert>
+
+    <insert id="oneto" parameterType="Map">
+        INSERT INTO comment(cm_member_idx, cm_products_idx, cm_img_url, cm_date, cm_content, cm_visible, cm_category, cm_oi_idx )
+        VALUES (#{cm_member_idx}, #{cm_products_idx}, #{cm_img_url}, NOW(), #{cm_content}, 1, #{cm_category}, #{cm_oi_idx})
+    </insert>
+
+    <!-- 내가 쓴 문의 내역1 (상품 문의 [배송/교환/환불/사이즈/재입고 등등])-->
+    <select id="get_myQnA" parameterType="String" resultType="mybatis.vo.CommVO">
+        SELECT c.*, p.pd_idx, p.pd_name, p.pd_img_url, p.pd_brand_name
+        FROM comment c
+        JOIN products p ON c.cm_products_idx = p.pd_idx
+        WHERE c.cm_member_idx = #{mb_idx}
+        AND c.cm_category IN (1, 10, 40, 50, 60)
+        AND c.cm_status = 0
+        AND NOT c.cm_products_idx = 9999
+        ORDER BY cm_idx DESC;
+    </select>
+    <!-- 내가 쓴 문의 내역2 (서비스 문의 [정보수정/기타 회원관련 등등]) -->
+    <select id="get_myQnA2" parameterType="String" resultType="mybatis.vo.CommVO">
+        SELECT c.*
+        FROM comment c
+        WHERE c.cm_member_idx = #{mb_idx}
+        AND (c.cm_category = 20 OR c.cm_category = 30)
+        AND c.cm_status = 0
+        AND c.cm_products_idx = 9999
+        ORDER BY cm_idx DESC;
+    </select>
+    <!-- 문의 내역 수정 -->
+    <update id="edit_QnA" parameterType="map">
+        UPDATE comment
+        SET
+        cm_img_url = #{cm_img_url},
+        cm_edit = CURDATE(),
+        cm_content = #{cm_content}
+        WHERE cm_idx = #{cm_idx}
+    </update>
+    <!-- 문의 내역 딱 1개 불러오기 -->
+    <select id="get_one" resultType="mybatis.vo.CommVO" parameterType="String">
+        SELECT * FROM comment
+        WHERE cm_idx = #{cm_idx}
+    </select>
+
+</mapper>

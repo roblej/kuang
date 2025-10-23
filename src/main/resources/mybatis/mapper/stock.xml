@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="stock">
+    <select id="list" resultType="mybatis.vo.MembersVO" parameterType="String">
+
+    </select>
+
+    <insert id="add" parameterType="java.util.List">
+        INSERT INTO stock (pd_idx, st_label, st_color, st_stock)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.pd_idx}, #{item.st_label}, #{item.st_color}, #{item.st_stock})
+        </foreach>
+    </insert>
+
+    <select id="get" parameterType="String" resultType="mybatis.vo.StockVO">
+        SELECT * FROM stock WHERE pd_idx = #{pd_idx}
+    </select>
+
+    <delete id="delete" parameterType="String">
+        DELETE FROM stock WHERE pd_idx = #{pd_idx}
+    </delete>
+
+    <!-- 사이즈만 중복 없이 (재고>0만, 정렬 포함) -->
+    <select id="findDistinctSizes" parameterType="string" resultType="string">
+    SELECT DISTINCT s.st_label
+    FROM stock s
+    WHERE s.pd_idx = #{pd_idx}
+    AND s.st_stock > 0
+    ORDER BY FIELD(s.st_label,'XS','S','M','L','XL','XXL','단일'), s.st_label
+    </select>
+
+    <!-- (옵션) 제품의 모든 [사이즈, 색상] 조합 목록 -->
+    <select id="getProductSizeColor" parameterType="string" resultType="map">
+    SELECT s.st_label AS size,
+    s.st_color AS color,
+    s.st_stock AS stock
+    FROM stock s
+    WHERE s.pd_idx = #{pd_idx}
+    ORDER BY s.st_label, s.st_color
+    </select>
+
+    <!-- 특정 사이즈에 대한 색상 목록 (중복 제거, 재고>0) -->
+    <select id="findColorsBySize" parameterType="map" resultType="string">
+        SELECT DISTINCT s.st_color
+        FROM stock s
+        WHERE s.pd_idx = #{pd_idx}
+        AND s.st_label = #{st_label}
+        AND s.st_stock > 0
+        ORDER BY s.st_color
+    </select>
+
+    <!-- 사이즈별 총 재고 (드롭다운에 품절 표시 등) -->
+    <select id="findSizesWithTotalStock" parameterType="string" resultType="map">
+        SELECT s.st_label  AS size,
+        FROM stock s
+        WHERE s.pd_idx = #{pd_idx}
+        GROUP BY s.st_label
+        ORDER BY FIELD(s.st_label,'XS','S','M','L','XL','XXL','단일'), s.st_label
+    </select>
+
+    <!-- 누적 판매 개수  -->
+    <!-- ordersItem.xml -->
+    <!-- 주문서 테이블과 주문상품의 주문상태가 완료인 경우만 수량을 더해서 누적 판매량으로 보여준다.   -->
+    <select id="sumSoldQtyByProduct" parameterType="string" resultType="String">
+    <!-- COALESCE() -> NULL 값인 경우 해당한 값을 대신해서 반환해줌(0)  -->
+        SELECT COALESCE(SUM(COALESCE(oi.oi_size, 1)), 0) AS sold_qty
+        FROM orders_item oi
+        JOIN orders o ON o.or_idx = oi.oi_or_idx
+        WHERE oi.oi_pd_idx = #{pd_idx}
+        AND o.or_status = 1           <!-- 주문서가 완료 상태 -->
+        AND oi.oi_status = 1  <!-- 아이템이 완료 상태만 포함(NULL)은 완료로 간주  -->
+    </select>
+
+    <!-- 각 상품의 재고 상품의 사이즈와 색깔을 비교하여 조회하는 쿼리 -->
+    <select id="productsStock" parameterType="map" resultType="int">
+        SELECT st_stock
+        FROM stock
+        WHERE pd_idx = #{pd_idx}
+        AND st_label = #{st_label}
+        AND st_color = #{st_color}
+    </select>
+
+    <!-- 재고 차감 매퍼  -->
+    <update id="decreaseStockByOrder" parameterType="string">
+        UPDATE stock s
+        JOIN orders_item oi
+        ON  oi.oi_pd_idx = s.pd_idx
+        AND (s.st_color IS NULL OR s.st_color = oi.oi_color)
+        AND (s.st_label IS NULL OR s.st_label = oi.oi_label)
+        JOIN orders o
+        ON  o.or_idx = oi.oi_or_idx
+        SET s.st_stock = s.st_stock - oi.oi_size
+        WHERE o.or_idx = #{merchantUid}
+        AND o.or_pay_status = 1            <!-- 결제완료/확정 상태 -->
+        AND s.st_stock >= oi.oi_size    <!-- 음수 방지 -->
+    </update>
+    <delete id="deleteStock" parameterType="String">
+        DELETE
+        FROM stock
+        WHERE pd_idx = ${pd_idx}
+    </delete>
+
+</mapper>

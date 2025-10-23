@@ -1,0 +1,97 @@
+/* 상품 목록 컨테이너 */
+.product-container {
+    display: grid;
+    /* 4열 그리드로 설정, 간격은 20px */
+    grid-template-columns: repeat(5, 1fr);
+    gap: 30px;
+    width: 1170px; /* 상품 카드와 간격의 총 너비로 고정 */
+    margin: 0 auto; /* 컨테이너 자체를 중앙 정렬 */
+    /* 그리드 아이템들을 중앙 정렬 */
+    justify-content: center;
+}
+.product-list-wrapper {
+    width: 100%;
+}
+
+/* 각 상품 카드 */
+.product-card {
+    width: 200px;
+    height: 310px;
+    /*background-color: #ffffff;*/
+    /*border: 1px solid #e8e8e8;*/
+    /*border-radius: 8px;*/
+    /*overflow: hidden; !* 이미지 모서리 둥글게 *!*/
+    position: relative;
+    /*box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); !* 은은한 그림자 *!*/
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px); /* 호버 시 살짝 위로 */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.product-card a {
+    text-decoration: none; /* 링크 밑줄 제거 */
+    color: inherit; /* 부모 요소의 글자색 상속 */
+    display: block; /* 링크 영역을 카드 전체로 확장 */
+}
+
+/* 상품 이미지 */
+.product-image {
+    border-radius: 8px;
+    overflow: hidden; /*둥글게*/
+    width: 200px;
+    height: 200px;
+    display: block;
+    border-bottom: 1px solid #eee; /* 이미지 하단 구분선 */
+    margin: 0 auto;
+}
+
+/* 상품 정보 */
+.product-info {
+    padding: 10px;
+    text-align: left;
+}
+
+.product-name {
+    font-size: 13px;
+    color: #222;
+    margin-top: 0;
+    margin-bottom: 0;
+    line-height: 1.4;
+    overflow: hidden;
+}
+.product-brand {
+    font-size: 13px;
+    color: #222;
+    margin-top: 0;
+    margin-bottom: 0;
+    line-height: 1.4;
+    overflow: hidden;
+}
+.product-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: #000;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.product-likes {
+    font-size: 12px;
+    color: #777;
+    margin-top: 0;
+}
+
+/* 상품이 없는 경우 */
+.main > p {
+    text-align: center;
+    color: #888;
+    padding: 50px 0;
+}
+#products_head  {
+    width: 1170px;
+    height: 150px;
+    margin: 0 auto;
+}

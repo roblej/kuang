@@ -1,0 +1,177 @@
+body {
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif;
+    background-color: #f7f7f7;
+    margin: 0;
+    padding: 0;
+}
+
+.faq-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto; /* 이 부분을 수정 */
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Header */
+header {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.back-icon {
+    position: absolute;
+    left: 0;
+    font-size: 20px;
+    cursor: pointer;
+    color: #333;
+}
+
+header h1 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+    color: #333;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    position: relative;
+    border: none;
+    background-color: #f7f7f7;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 40px;
+}
+
+.search-box input {
+    flex-grow: 1;
+    border: none;
+    background: none;
+    padding: 0 40px 0 15px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-icon {
+    position: absolute;
+    right: 15px;
+    font-size: 16px;
+    color: #888;
+}
+
+/* FAQ Navigation */
+.faq-nav ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    justify-content: flex-start; /* 왼쪽 정렬 */
+    margin: 0;
+    gap: 20px; /* 메뉴 항목 사이의 간격 */
+    overflow-x: auto; /* 가로 스크롤 허용 */
+}
+
+.faq-nav li {
+    padding: 10px 0;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    font-size: 15px;
+}
+
+.faq-nav li.active {
+    border-bottom: 2px solid #000;
+    font-weight: bold;
+}
+
+/* Main FAQ Section */
+.faq-item {
+    border-bottom: 1px solid #eee;
+    padding: 20px 0;
+}
+
+.faq-item:last-child {
+    border-bottom: none;
+}
+
+.question {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.question .category {
+    font-size: 12px;
+    color: #888;
+    background-color: #f0f0f0;
+    padding: 4px 8px;
+    border-radius: 12px;
+    margin-right: 10px;
+}
+
+.question .arrow {
+    margin-left: auto;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #555;
+    border-bottom: 2px solid #555;
+    transform: rotate(45deg);
+    transition: transform 0.3s ease;
+}
+
+.faq-item.active .arrow {
+    transform: rotate(-135deg); /* 위쪽 화살표 방향으로 변경 */
+}
+
+.answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-in-out;
+    padding-left: 0;
+    margin-top: 10px;
+}
+
+.faq-item.active .answer {
+    max-height: 200px; /* 예상되는 최대 높이 */
+    overflow-y: auto;
+    padding-top: 10px;
+}
+
+.answer p {
+    margin: 0;
+    line-height: 1.6;
+    color: #555;
+    font-size: 14px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px 0 0;
+}
+
+.inquiry-button {
+    background-color: #000;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 15px 30px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+}

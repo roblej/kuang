@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="members">
+    <!-- 회원 정보 저장 -->
+    <insert id="membersjoin" parameterType="Map">
+        <selectKey keyProperty="mb_idx" resultType="int" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+        INSERT INTO members(mb_name, mb_id, mb_pwd, mb_gender,
+        mb_email, mb_phone, mb_rank, mb_birth, mb_status, mb_reg_date, join_type, sns_id)
+        VALUES(#{mb_name}, #{mb_id}, #{mb_pwd}, #{mb_gender},
+        #{mb_email}, #{mb_phone}, 0, #{mb_birth}, 1, now(), #{join_type}, #{sns_id})
+    </insert>
+    <!-- 비밀번호를 제외한 모든 정보 가져오는 쿼리
+    용준: 이거 안써도 되긴하는데 다른사람 쓸까봐 혹시 몰라서 남김-->
+    <select id="getAll" resultType="mybatis.vo.MembersVO">
+        SELECT
+        mb_idx, mb_name, mb_id, mb_gender, mb_email, mb_phone,
+        mb_rank, mb_birth, mb_status, mb_reg_date
+        FROM members
+    </select>
+<!--  ====== 윤서 =======  -->
+    <!-- 나의 프로필(로그인)정보 불러오기 -->
+    <select id="login_information" resultType="mybatis.vo.MembersVO" parameterType="String">
+        SELECT * FROM members
+        WHERE mb_idx = #{mb_idx}
+    </select>
+
+    <!-- 유저 정보 수정 -->
+    <update id="updateMem" parameterType="map">
+        UPDATE members
+        <set>
+            <choose>
+                <when test="type == 0">
+                    mb_email = #{value}
+                </when>
+                <when test="type == 3">
+                    mb_name = #{value}
+                </when>
+            </choose>
+        </set>
+        WHERE mb_idx = #{mb_idx}
+    </update>
+    <!-- 유저 회원 탈퇴 -->
+    <update id="withdraw" parameterType="String">
+        UPDATE members
+        SET mb_status = 0
+        WHERE mb_idx = #{mb_idx}
+    </update>
+
+
+<!-- ============================ -->
+    <!-- 관리자모드 회원관리에서 검색을 위한 쿼리-->
+    <select id="search" resultType="mybatis.vo.MembersVO" parameterType="map">
+        SELECT *, mb_point,
+        (SELECT IFNULL(SUM(o.or_total_price), 0)
+        FROM orders o
+        WHERE o.or_mb_idx = members.mb_idx
+        AND o.or_pay_status = 1) AS total_spent
+        FROM members
+        WHERE mb_status = 1
+        <choose>
+            <when test="type == 'mb_name'"> AND mb_name LIKE #{keyword} </when>
+            <when test="type == 'mb_id'"> AND mb_id LIKE #{keyword} </when>
+            <when test="type == 'mb_email'"> AND mb_email LIKE #{keyword} </when>
+            <when test="type == 'mb_rank'"> AND mb_rank LIKE #{keyword} </when>
+            <when test="type == 'mb_idx'"> AND mb_idx = #{keyword} </when>
+        </choose>
+    </select>
+
+    <!-- 유저의 주소 저장  -->
+    <insert id="insertAddress" parameterType="Map">
+        INSERT INTO address(ar_mb_idx, ar_addr1, ar_addr2, ar_zip_code, ar_name, ar_phone)
+        VALUES(#{ar_mb_idx}, #{ar_addr1}, #{ar_addr2}, #{ar_zip_code}, #{ar_name}, #{ar_phone})
+    </insert>
+
+
+<!-- 관리자모드에서의 사용자 추가-->
+    <insert id="insert" parameterType="map">
+        INSERT INTO members
+        (mb_name, mb_id, mb_pwd, mb_gender, mb_email,
+        mb_phone, mb_rank, mb_birth, mb_status, mb_reg_date, join_type)
+        VALUES
+        (#{mb_name}, #{mb_id}, #{mb_pwd}, #{mb_gender}, #{mb_email},
+        #{mb_phone}, #{mb_rank}, #{mb_birth}, #{mb_status}, NOW(),'local' )
+    </insert>
+
+    <!-- 아래 2개는 중복 검사를 위한 쿼리   -->
+    <select id="checkDuplicateId" resultType="int" parameterType="String">
+        SELECT COUNT(*) FROM members WHERE mb_id = #{mb_id}
+    </select>
+
+    <select id="checkDuplicateEmail" resultType="int" parameterType="String">
+        SELECT COUNT(*) FROM members WHERE mb_email = #{mb_email}
+    </select>
+
+    <!-- 아이디 유효성 검사를 위한 Mapper -->
+    <select id="isIdExist" parameterType="String" resultType="String">
+        SELECT mb_id FROM members WHERE mb_id = #{mb_id}
+    </select>
+
+<!--페이지 멤버에서 mb_point도 받아와야함 그래야 검색해도 나옴
+누적구매 금액도 처리할거임 이걸로-->
+    <select id="selectPagedMembers" parameterType="map" resultType="mybatis.vo.MembersVO">
+        SELECT
+            mb_idx, mb_name, mb_id, mb_gender, mb_email, mb_phone,
+            mb_rank, mb_birth, mb_status, mb_reg_date, mb_point,
+        (SELECT IFNULL(
+        SUM(o.or_total_price + IFNULL(o.or_point_used, 0)), 0)
+        FROM orders o
+        WHERE o.or_mb_idx = members.mb_idx
+        AND o.or_pay_status = 1
+        ) AS total_spent
+        FROM members
+        WHERE mb_status = 1
+        ORDER BY mb_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+<!--  페이지 계산을 위해 전체 회원-->
+    <select id="countAllMembers" resultType="int">
+        SELECT COUNT(*) FROM members
+        WHERE mb_status = 1
+    </select>
+
+<!--   회원 삭제를 위한 쿼리 아래 open은
+WHERE mb_idx IN (12, 15, 22) 이것과 같음-->
+    <update id="deleteMembers" parameterType="list">
+        UPDATE members
+        SET mb_status = 0
+        WHERE mb_idx IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+
+    <!-- 로그인 유효성 검사를 위한 Mapper -->
+    <!-- 모든 정보를 조회하고 가져오는 이유는 로그인한 회원의 정보를 세션에 담거나 뷰에 뿌릴 수 있도록 전체 컬럼을 미리 조회한다.   -->
+    <select id="checkLogin" parameterType="Map" resultType="mybatis.vo.MembersVO">
+        SELECT
+            mb_idx, mb_name, mb_id, mb_gender, mb_email, mb_phone,
+            mb_rank, mb_birth, mb_status, mb_reg_date
+        FROM members
+        WHERE mb_id = #{mb_id} AND mb_pwd = #{mb_pwd} AND mb_status = 1
+    </select>
+
+
+<!--검색 결과 + 페이지 가져오기 위한 쿼리 포인트와 누적구매금액-->
+    <select id="searchPagedMembers" parameterType="map" resultType="mybatis.vo.MembersVO">
+        SELECT
+        mb_idx, mb_name, mb_id, mb_gender, mb_email, mb_phone,
+        mb_rank, mb_birth, mb_status, mb_reg_date,mb_point,
+        (SELECT IFNULL(
+        SUM(o.or_total_price + IFNULL(o.or_point_used, 0)), 0)
+        FROM orders o
+        WHERE o.or_mb_idx = members.mb_idx
+        AND o.or_pay_status = 1
+        ) AS total_spent
+        FROM members
+        WHERE mb_status = 1
+        <choose>
+            <when test="type == 'mb_name'"> AND mb_name LIKE #{keyword} </when>
+            <when test="type == 'mb_id'"> AND mb_id LIKE #{keyword} </when>
+            <when test="type == 'mb_email'"> AND mb_email LIKE #{keyword} </when>
+            <when test="type == 'mb_rank'"> AND mb_rank LIKE #{keyword} </when>
+        </choose>
+        ORDER BY mb_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+<!--검색 결과 총 값을 가져오기 위한 쿼리-->
+    <select id="countSearchedMembers" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM members
+        WHERE mb_status = 1
+        <choose>
+            <when test="type == 'mb_name'"> AND mb_name LIKE #{keyword} </when>
+            <when test="type == 'mb_id'"> AND mb_id LIKE #{keyword} </when>
+            <when test="type == 'mb_email'"> AND mb_email LIKE #{keyword} </when>
+            <when test="type == 'mb_rank'"> AND mb_rank LIKE #{keyword} </when>
+        </choose>
+    </select>
+
+<!--  멤버 수정을 위한 쿼리임 쇼핑 등급 & 상태만 수정 가능-->
+    <update id="updateRankAndStatus" parameterType="map">
+        UPDATE members
+        SET
+        mb_rank = #{mb_rank},
+        mb_status = #{mb_status}
+        WHERE mb_idx = #{mb_idx}
+    </update>
+
+
+<!-- 구매자 정보를 위한 쿼리 -->
+    <select id="getMemberInfoByIdx" resultType="mybatis.vo.MembersVO" parameterType="String">
+        SELECT
+            mb_email,
+            mb_name,
+            mb_phone,
+        COALESCE(mb_point, 0) AS mb_point <!--포인트 추가-->
+        FROM members
+        WHERE mb_idx = #{mb_idx}
+    </select>
+
+    <insert id="insertKakaomember" parameterType="map">
+        INSERT INTO members (mb_id, sns_id, join_type)
+        VALUES (#{mb_id}, #{sns_id}, #{join_type})
+    </insert>
+
+<!-- 카카오 회원 찾는 매퍼  -->
+    <select id="checkSnsMember" resultType="int" parameterType="map">
+        SELECT COUNT(*) FROM members
+        WHERE sns_id = #{sns_id}
+        AND join_type = #{join_type}
+    </select>
+
+<!-- sns_id를 바탕으로 회원을 검색하는 쿼리  -->
+    <select id="getMemberBySnsId" resultType="mybatis.vo.MembersVO" parameterType="String">
+        SELECT * FROM members
+        WHERE sns_id = #{sns_id}
+    </select>
+    <select id="mem_ct" resultType="int">
+        SELECT COUNT(*) FROM members
+        WHERE mb_status = 1
+    </select>
+
+    <select id="countRecentMembers" resultType="int">
+        SELECT COUNT(*) FROM members
+        WHERE mb_reg_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH)
+    </select>
+
+
+    <!-- 현재 회원 랭크 조회 -->
+    <select id="getRankByIdx" parameterType="map" resultType="int">
+        SELECT mb_rank
+        FROM members
+        WHERE mb_idx = #{mbIdx}
+    </select>
+
+    <!-- 랭크 변경(그대로 덮어쓰기) -->
+    <update id="updateRank" parameterType="map">
+        UPDATE members
+        SET mb_rank = #{newRank}
+        WHERE mb_idx = #{mbIdx}
+        AND mb_rank &lt; &gt; #{newRank}   <!-- 같은 값이면 불필요 업데이트 방지 -->
+    </update>
+
+    <!-- 상향일 때만 갱신하는 로직 위에꺼 안쓰고 아래걸로 해도 될것같긴함  -->
+    <update id="promoteRankIfHigher" parameterType="map">
+        UPDATE members
+        SET mb_rank = #{newRank}
+        WHERE mb_idx = #{mbIdx}
+        AND mb_rank &lt; #{newRank}
+    </update>
+
+
+<!-- 회원 고유번호를 사용해 회원의 이름을 찾는 쿼리   -->
+    <select id="findCommMember" resultType="mybatis.vo.MembersVO" parameterType="String">
+        SELECT mb_name
+        FROM members
+        WHERE mb_idx = #{mb_idx}
+    </select>
+
+<!--구매하고나서 적립금 처리하는 쿼리-->
+    <update id="addPoint" parameterType="map">
+        UPDATE members SET mb_point = mb_point + #{delta}
+        WHERE mb_idx = #{mbIdx}
+    </update>
+
+    <!-- 현재 보유 포인트 조회 -->
+    <select id="getPoint" parameterType="string" resultType="int">
+        SELECT mb_point FROM members WHERE mb_idx = #{mb_idx}
+    </select>
+
+    <!-- 포인트 차감: 보유 포인트가 충분할 때만 성공(동시성 방어) -->
+    <update id="deductPoint">
+        UPDATE members
+        SET mb_point = mb_point - #{amount}
+        WHERE mb_idx = #{mb_idx} AND mb_point >= #{amount}
+    </update>
+
+    <!-- 포인트 적립 -->
+    <update id="earnPoint">
+        UPDATE members
+        SET mb_point = mb_point + #{amount}
+        WHERE mb_idx = #{mb_idx}
+    </update>
+
+    <!-- 포인트 이력 기록 (선택) -->
+    <insert id="insertPointHistory">
+        INSERT INTO point_history (ph_mb_idx, ph_type, ph_amount, ph_desc, ph_created_at)
+        VALUES (#{mb_idx}, #{type}, #{amount}, #{desc}, NOW())
+    </insert>
+
+    <!-- 아이디 찾기를 위한 쿼리  -->
+    <select id="findUserId" resultType="mybatis.vo.MembersVO" parameterType="map">
+        SELECT mb_id
+        FROM members
+        WHERE mb_name = #{mb_name} AND mb_email = #{mb_email}
+    </select>
+
+    <!-- 이름 + 이메일 정확 일치 -->
+    <select id="findByNameAndEmail"
+            parameterType="map"
+            resultType="mybatis.vo.MembersVO">
+        SELECT *
+        FROM members
+        WHERE mb_name = #{mb_name}
+        AND mb_email = #{mb_email}
+    </select>
+
+    <!-- 비밀번호 해시 업데이트 -->
+    <update id="updatePasswordHash" parameterType="map">
+        UPDATE members
+        SET mb_pwd = #{mb_pwd}
+        WHERE mb_idx = #{mb_idx}
+    </update>
+
+    <!-- 아이디로 한 명 조회 -->
+    <select id="findByLoginId" parameterType="string" resultType="mybatis.vo.MembersVO">
+        SELECT *
+        FROM members
+        WHERE mb_id = #{mb_id}
+        LIMIT 1
+    </select>
+</mapper>

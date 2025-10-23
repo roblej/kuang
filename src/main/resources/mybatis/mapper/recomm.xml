@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="recomm">
+
+    <!-- 특정 브랜드의 모든 답글 가져오기 -->
+    <!-- JOIN을 통해 comment의 product가 특정 브랜드인지 확인 -->
+    <select id="getRecommForBrand" resultType="mybatis.vo.RecommVO" parameterType="map">
+        SELECT r.*
+        FROM recomment r
+        JOIN comment c ON r.rc_cm_idx = c.cm_idx
+        JOIN products p ON c.cm_products_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{bname}
+        and rc_status = 0
+        ORDER BY r.rc_date ASC
+    </select>
+
+    <select id="getRecommOneto" resultType="mybatis.vo.RecommVO" parameterType="map">
+        SELECT r.*
+        FROM recomment r
+        JOIN comment c ON r.rc_cm_idx = c.cm_idx
+        LEFT JOIN products p ON c.cm_products_idx = p.pd_idx
+        WHERE rc_status = 0
+        ORDER BY r.rc_date ASC
+    </select>
+
+    <select id="getRecomms" resultType="mybatis.vo.RecommVO" parameterType="String">
+        select *
+        from recomment
+        where rc_cm_idx = #{rc_cm_idx}
+    </select>
+    <!-- 답글 추가 -->
+    <insert id="addRecomm" parameterType="map">
+        INSERT INTO recomment (rc_cm_idx, rc_ad_idx, rc_comment, rc_date, rc_visible)
+        VALUES (#{rc_cm_idx}, #{rc_ad_idx}, #{rc_comment}, NOW(), '1')
+    </insert>
+
+    <update id="updateStatus" parameterType="map">
+        UPDATE recomment
+        <set>
+            <if test="type2 == 1">
+                rc_status = 1
+            </if>
+            <if test="type2 == 0">
+                rc_comment = #{rc_comment}
+            </if>
+        </set>
+        WHERE rc_idx = #{rc_idx}
+    </update>
+
+    <!-- 문의내역 답변들 불러오기 -->
+    <select id="get_recomm" parameterType="map" resultType="mybatis.vo.RecommVO">
+        <if test="cmIdxList != null and cmIdxList.size() > 0">
+            SELECT * FROM recomment
+            WHERE rc_cm_idx IN
+            <foreach collection="cmIdxList" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            ORDER BY rc_cm_idx, rc_idx
+        </if>
+    </select>
+
+</mapper>

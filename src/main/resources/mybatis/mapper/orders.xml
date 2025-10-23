@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- orders 관련 Mapper -->
+<mapper namespace="orders">
+
+    <!-- 단순 테스트용 select (현재 내용 없음) -->
+    <select id="list" resultType="mybatis.vo.MembersVO" parameterType="String">
+    </select>
+
+
+    <!-- ===================== ResultMap 정의 ===================== -->
+
+    <!-- ProductVO 매핑 (상품 이름만 사용) -->
+    <resultMap id="productResultMap" type="mybatis.vo.ProductsVO">
+        <result property="pd_name" column="pd_name" />
+    </resultMap>
+
+    <!-- OrdersItemVO 매핑 (상품 + 주문 아이템) -->
+    <resultMap id="orderItemsResultMap" type="mybatis.vo.OrdersItemVO">
+        <result property="oi_idx" column="oi_idx" />
+        <result property="oi_or_idx" column="oi_or_idx" />
+        <result property="oi_pd_idx" column="oi_pd_idx" />
+        <result property="oi_size" column="oi_size" />
+        <result property="oi_label" column="oi_label" />
+        <result property="oi_color" column="oi_color" />
+        <result property="oi_deli_status" column="oi_deli_status" />
+        <result property="oi_deli_num" column="oi_deli_num" />
+        <result property="oi_status" column="oi_status" />
+        <!-- ProductVO를 ordersItem에 포함시킴 -->
+        <association property="productsVO" resultMap="productResultMap" />
+    </resultMap>
+
+    <!-- OrdersVO 매핑 (주문 정보) -->
+    <resultMap id="ordersResultMap" type="mybatis.vo.OrdersVO">
+        <result property="or_idx" column="or_idx" />
+        <result property="or_total_price" column="or_total_price" />
+    </resultMap>
+
+
+    <!-- ===================== SELECT ===================== -->
+
+    <!-- 회원의 주문 내역 리스트 -->
+    <select id="get_list" resultType="mybatis.vo.PurchaseListVO" parameterType="String">
+        SELECT
+        o.or_idx, o.or_total_price, o.or_date,
+        oi.oi_idx, oi.oi_color, oi.oi_label, oi.oi_pd_idx, oi.oi_size,
+        p.pd_name, p.pd_img_url, p.pd_brand_name, p.pd_price,
+        oi.oi_deli_status, oi.oi_deli_num, o.or_status, o.or_pay_status
+        FROM orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE o.or_mb_idx = #{mb_idx}
+        ORDER BY o.or_date DESC, o.or_idx DESC, oi.oi_idx
+    </select>
+    <!-- 주문 내역 기간 별 검색 시 사용되는 쿼리 -->
+    <select id="get_list_by_period" resultType="mybatis.vo.PurchaseListVO" parameterType="map">
+        SELECT
+        o.or_idx, o.or_total_price, o.or_date,
+        oi.oi_idx, oi.oi_color, oi.oi_label, oi.oi_pd_idx, oi.oi_size,
+        p.pd_name, p.pd_img_url, p.pd_brand_name, p.pd_price,
+        oi.oi_deli_status, oi.oi_deli_num, o.or_status, o.or_pay_status
+        FROM orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE o.or_mb_idx = #{mb_idx}
+        AND o.or_date >= DATE_SUB(NOW(), INTERVAL #{months} MONTH)
+        ORDER BY o.or_date DESC, o.or_idx DESC, oi.oi_idx
+    </select>
+
+    <!-- 주문 상세 내역 -->
+    <select id="orders_detail" resultType="mybatis.vo.PurchaseListVO" parameterType="String">
+        SELECT o.or_idx, o.or_date, oi.oi_size, oi.oi_label, oi.oi_idx, oi.oi_color, oi.oi_pd_idx, p.pd_name, p.pd_img_url, p.pd_brand_name, p.pd_price, o.or_total_price, oi.oi_deli_status,
+        oi.oi_deli_num, oi.oi_status, o.or_ar_idx, o.or_status, o.or_cp_idx, o.or_pay_method, o.or_pay_status
+        FROM orders o
+        INNER JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        INNER JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE o.or_idx = #{value}
+        ORDER BY oi.oi_idx
+    </select>
+
+    <!-- 주문 상세 내역의 배송지 정보 -->
+    <select id="get_addr" resultType="mybatis.vo.AddrVO" parameterType="String">
+        SELECT * FROM address WHERE ar_idx = #{ar_idx}
+    </select>
+
+    <!--  리뷰 작성이 가능한 주문 내역 list  용준: 상품 인덱스 추가함-->
+<!--   리뷰 작성이 가능한건 oi_status가 0이어야 가능함 근데 리뷰를 작성한순간 1로되서
+스타일리뷰 작성해도 이제 안뜰거임-->
+    <select id="poss_review" resultType="mybatis.vo.PurchaseListVO" parameterType="String">
+        SELECT o.or_idx, o.or_total_price, o.or_date, oi.oi_color,
+        oi.oi_idx, oi.oi_label, oi.oi_size, p.pd_idx,
+        p.pd_name, p.pd_img_url, p.pd_brand_name, p.pd_price
+        FROM orders o
+        INNER JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        INNER JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE o.or_mb_idx = #{mb_idx}
+        AND oi.oi_deli_status = 2
+        AND oi.oi_status IN(0,1)
+        AND NOT EXISTS (
+            SELECT 1
+            FROM comment c
+            WHERE c.cm_member_idx = o.or_mb_idx
+            AND c.cm_category = 0
+            AND c.cm_oi_idx = oi.oi_idx
+        )
+        ORDER BY o.or_date DESC, o.or_idx DESC;
+    </select>
+
+    <!-- (검증용) 주문 단건 + 필요한 필드만, 동시성 방어를 원하면 FOR UPDATE -->
+    <select id="getOrderForVerify" parameterType="string" resultType="mybatis.vo.OrdersVO">
+        SELECT or_idx, or_mb_idx, or_total_price, or_point_used, or_cp_idx, or_status, or_pay_status, or_pay_method
+        FROM orders
+        WHERE or_idx = #{or_idx}
+    </select>
+<!--  용주니 : 리뷰작성을 했을때 oi_stauts 1로 업데이트함-->
+    <update id="update_oi_status" parameterType="map">
+        UPDATE orders_item oi
+        JOIN orders o ON o.or_idx = oi.oi_or_idx
+        SET oi.oi_status = 1
+        WHERE oi.oi_idx = #{cm_oi_idx}
+        AND o.or_mb_idx = #{cm_member_idx}
+    </update>
+
+    <!-- 모든 아이템의 oi_status가 1일 때만 주문 or_status 1로 변경 -->
+    <update id="update_or_status" parameterType="map">
+        UPDATE orders o
+        SET o.or_status = 1
+        WHERE o.or_mb_idx = #{cm_member_idx}
+        AND o.or_idx =
+        (SELECT oi_or_idx
+        FROM orders_item
+        WHERE oi_idx = #{cm_oi_idx}
+        LIMIT 1)
+        AND NOT EXISTS (SELECT 1
+        FROM orders_item x
+        WHERE x.oi_or_idx = o.or_idx
+        AND (x.oi_status IS NULL OR x.oi_status &lt;&gt; 1)
+        )
+    </update>
+
+    <!-- 주문 단건 조회 -->
+    <select id="getOrders" resultType="mybatis.vo.OrdersVO" parameterType="String">
+        SELECT * FROM orders WHERE or_idx = #{or_idx}
+    </select>
+
+    <!-- 주문 아이템 조회 -->
+    <select id="getOrderItems" resultType="mybatis.vo.OrdersItemVO" parameterType="map">
+        SELECT
+        oi.*
+        FROM
+        orders_item oi
+        INNER JOIN
+        products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE
+        oi.oi_or_idx = #{or_idx}
+        AND p.pd_brand_name = #{pd_brand_name}
+    </select>
+
+    <!-- resultMap 적용 버전 (VO 매핑 강화) -->
+    <select id="getOrders_v2" parameterType="String" resultMap="ordersResultMap">
+        SELECT * FROM orders WHERE or_idx = #{or_idx}
+    </select>
+
+    <select id="getOrderItems_v2" parameterType="String" resultMap="orderItemsResultMap">
+        SELECT oi.oi_idx, oi.oi_or_idx, oi.oi_pd_idx, oi.oi_size, oi.oi_label,
+        oi.oi_color, oi.oi_deli_status, oi.oi_deli_num, oi.oi_status, p.pd_name
+        FROM orders_item oi
+        INNER JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE oi.oi_or_idx = #{or_idx}
+    </select>
+
+
+    <!-- ===================== INSERT ===================== -->
+
+    <!-- 주문 추가 -->
+    <insert id="addOrder" parameterType="mybatis.vo.OrdersVO"
+            useGeneratedKeys="true" keyProperty="or_idx" keyColumn="or_idx">
+        INSERT INTO orders(
+        or_mb_idx, or_ar_idx, or_cp_idx,
+        or_total_price, or_status, or_pay_status, or_pay_method,
+        or_options, or_point_used, or_date
+        ) VALUES (
+        #{or_mb_idx}, #{or_ar_idx}, #{or_cp_idx},
+        #{or_total_price}, #{or_status}, #{or_pay_status}, #{or_pay_method},
+        #{or_options}, #{or_point_used}, NOW()
+        )
+    </insert>
+
+    <!-- 주문 아이템 추가 -->
+    <insert id="addOrderItem" parameterType="mybatis.vo.OrdersItemVO">
+        INSERT INTO orders_item (
+        oi_or_idx, oi_pd_idx, oi_size, oi_label, oi_color,
+        oi_status, oi_deli_status, oi_deli_num
+        ) VALUES (
+        #{oi_or_idx}, #{oi_pd_idx}, #{oi_size}, #{oi_label}, #{oi_color},
+        #{oi_status}, #{oi_deli_status}, #{oi_deli_num}
+        )
+    </insert>
+
+
+    <!-- ===================== UPDATE ===================== -->
+
+    <!-- 결제 완료 후 상태/결제수단 업데이트 -->
+    <update id="updateOrderStatus">
+        UPDATE orders
+        SET
+        or_status = #{orStatus},
+        or_pay_status = #{orPayStatus},
+        or_pay_method = #{or_pay_method}
+        WHERE or_idx = #{orIdx} AND or_mb_idx = #{mb_idx}
+    </update>
+
+    <!--  주문 확정 시 주문/배송 상태 update  -->
+    <update id="order_status_update" parameterType="String">
+        UPDATE orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        SET o.or_status = 1,
+        oi.oi_deli_status = 2,
+        oi.oi_status = 1
+        WHERE o.or_idx = #{value};
+    </update>
+
+    <!-- ===================== 기타 ===================== -->
+
+    <!-- Merchant UID로 주문 조회 -->
+    <select id="getOrderByMerchantUid" parameterType="String" resultType="map">
+        SELECT or_idx AS orIdx, or_total_price AS totalPrice, or_point_used AS pointUsed
+        FROM orders
+        WHERE or_idx = #{merchantUid}
+    </select>
+
+    <!-- 특정 브랜드의 주문 건수 조회 -->
+    <select id="getOrderCount" parameterType="String" resultType="INT">
+        SELECT COUNT(distinct oi.oi_or_idx)
+        FROM orders_item oi
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{bname}
+    </select>
+
+    <select id="getSalesByDay" parameterType="map" resultType="mybatis.dto.SalesDataDTO">
+        SELECT
+            o.or_idx as orderId,
+            p.pd_name as productName,
+            oi.oi_size as quantity,
+            p.pd_price as price,
+            o.or_date as orderDate
+        FROM orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{brandName}
+        AND DATE(o.or_date) = #{date}
+        AND oi.oi_status = 1
+        ORDER BY o.or_date DESC
+    </select>
+
+    <select id="getSalesByMonth" parameterType="map" resultType="mybatis.dto.SalesDataDTO">
+        SELECT
+            o.or_idx as orderId,
+            p.pd_name as productName,
+            oi.oi_size as quantity,
+            p.pd_price as price,
+            o.or_date as orderDate
+        FROM orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{brandName}
+        AND YEAR(o.or_date) = #{year}
+        AND MONTH(o.or_date) = #{month}
+        AND oi.oi_status = 1
+        ORDER BY o.or_date DESC
+    </select>
+
+    <select id="getSalesByYear" parameterType="map" resultType="mybatis.dto.SalesDataDTO">
+        SELECT
+            o.or_idx as orderId,
+            p.pd_name as productName,
+            oi.oi_size as quantity,
+            p.pd_price as price,
+            o.or_date as orderDate
+        FROM orders o
+        JOIN orders_item oi ON o.or_idx = oi.oi_or_idx
+        JOIN products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE p.pd_brand_name = #{brandName}
+        AND YEAR(o.or_date) = #{year}
+        AND oi.oi_status = 1
+        ORDER BY o.or_date DESC
+    </select>
+</mapper>

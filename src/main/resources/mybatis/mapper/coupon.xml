@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="coupon">
+
+    <!-- 공통: 만료일 계산 CASE -->
+    <!-- 설명: p_valid_days가 있으면 NOW()+N일, p_end_date가 있으면 둘 중 더 이른 날짜(LEAST) -->
+
+    <!-- 정책 저장 직후 'ALL/등급' 대상자에게 즉시 발급 -->
+    <!-- param: policyId (long) -->
+    <insert id="issueImmediate" parameterType="map">
+        INSERT INTO coupon
+        (cp_mb_idx, cp_policy_id, cp_status, cp_issued_date, cp_expire_date, cp_used_date)
+        SELECT m.mb_idx, p.policy_id, 0, NOW(),
+        CASE
+        WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NOT NULL
+        THEN LEAST(DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY), p.p_end_date)
+        WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NULL
+        THEN DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY)
+        WHEN p.p_valid_days IS NULL AND p.p_end_date IS NOT NULL
+        THEN p.p_end_date
+        ELSE NULL
+        END,
+        NULL  <!-- 미사용이므로 사용일자는 NULL로 -->
+        FROM members m
+        JOIN coupon_policy p ON p.policy_id = #{policyId}
+        WHERE m.mb_status = 1
+        AND (p.p_start_date IS NULL OR NOW() &gt;= p.p_start_date)
+        AND (p.p_end_date IS NULL OR NOW() &lt;= p.p_end_date)
+        AND (p.p_auto_condition = 'all'
+        OR (p.p_auto_condition = 'rank_0' AND m.mb_rank = 0)
+        OR (p.p_auto_condition = 'rank_1' AND m.mb_rank = 1)
+        OR (p.p_auto_condition = 'rank_2' AND m.mb_rank = 2))
+        AND NOT EXISTS
+        (SELECT 1 FROM coupon c
+        WHERE c.cp_mb_idx = m.mb_idx
+        AND c.cp_policy_id = p.policy_id )
+    </insert>
+
+
+    <!-- 회원가입 시 발급: 가입 완료 직후 (한 명)
+     브론즈 쿠폰 전체 쿠폰도 발급됨-->
+    <!-- param: mbIdx (long) -->
+    <insert id="issueOnSignup" parameterType="map">
+        INSERT INTO coupon
+        (cp_mb_idx, cp_policy_id, cp_status, cp_issued_date, cp_expire_date, cp_used_date)
+        SELECT
+        #{mbIdx}, p.policy_id, 0, NOW(),
+        CASE
+        WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NOT NULL
+        THEN LEAST(DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY), p.p_end_date)
+        WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NULL
+        THEN DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY)
+        WHEN p.p_valid_days IS NULL AND p.p_end_date IS NOT NULL
+        THEN p.p_end_date
+        ELSE NULL
+        END, NULL
+        FROM coupon_policy p
+<!--  회원가입 쿠폰뿐만 아니라 브론즈 쿠폰 전체 쿠폰도 들어가게함-->
+        WHERE p.p_auto_condition IN ('signup','all','rank_0')
+        AND (p.p_start_date IS NULL OR NOW() &gt;= p.p_start_date)
+        AND (p.p_end_date IS NULL OR NOW() &lt;= p.p_end_date)
+        AND NOT EXISTS
+        (SELECT 1 FROM coupon c
+        WHERE c.cp_mb_idx = #{mbIdx}
+        AND c.cp_policy_id = p.policy_id )
+    </insert>
+
+
+    <!-- 생일 발급: 스케줄러에서 매일 실행 -->
+    <!--  실행되는진 나중에 봐야함-->
+    <insert id="issueOnBirthday">
+        INSERT INTO coupon
+        (cp_mb_idx, cp_policy_id, cp_status, cp_issued_date, cp_expire_date, cp_used_date)
+        SELECT
+        m.mb_idx, p.policy_id, 0, NOW(),
+        CASE
+            WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NOT NULL
+                THEN LEAST(DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY), p.p_end_date)
+            WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NULL
+                THEN DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY)
+            WHEN p.p_valid_days IS NULL AND p.p_end_date IS NOT NULL
+                THEN p.p_end_date
+            ELSE NULL
+            END,
+            NULL
+        FROM members m
+        JOIN coupon_policy p ON p.p_auto_condition = 'birthday'
+        WHERE m.mb_status = 1
+            AND DATE_FORMAT(m.mb_birth, '%m-%d') = DATE_FORMAT(CURDATE(), '%m-%d')
+            AND (p.p_start_date IS NULL OR NOW() &gt;= p.p_start_date)
+            AND (p.p_end_date IS NULL OR NOW() &lt;= p.p_end_date)
+            AND NOT EXISTS (
+        SELECT 1 FROM coupon c
+        WHERE c.cp_mb_idx = m.mb_idx
+        AND c.cp_policy_id = p.policy_id
+<!--    올해 발급내역은 막음-->
+        AND YEAR(c.cp_issued_date)=YEAR(CURDATE())
+        )
+    </insert>
+
+
+    <!-- 랭크업 시 발급: 등급 변경 직후 (한 명) -->
+    <!-- param: mbIdx (long), newRank (int) -->
+    <insert id="issueOnRankUp" parameterType="map">
+        INSERT INTO coupon
+        (cp_mb_idx, cp_policy_id, cp_status, cp_issued_date, cp_expire_date, cp_used_date)
+        SELECT
+        #{mbIdx}, p.policy_id, 0, NOW(),
+        CASE
+            WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NOT NULL
+                THEN LEAST(DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY), p.p_end_date)
+            WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NULL
+                THEN DATE_ADD(NOW(), INTERVAL p.p_valid_days DAY)
+            WHEN p.p_valid_days IS NULL AND p.p_end_date IS NOT NULL
+                THEN p.p_end_date
+        ELSE NULL
+        END, NULL
+        FROM coupon_policy p
+        WHERE
+        ((#{newRank} = 0 AND p.p_auto_condition = 'rank_0')
+        OR (#{newRank} = 1 AND p.p_auto_condition = 'rank_1')
+        OR (#{newRank} = 2 AND p.p_auto_condition = 'rank_2'))
+        AND (p.p_start_date IS NULL OR NOW() &gt;= p.p_start_date)
+        AND (p.p_end_date IS NULL OR NOW() &lt;= p.p_end_date)
+        AND NOT EXISTS
+        (SELECT 1 FROM coupon c
+        WHERE c.cp_mb_idx = #{mbIdx}
+        AND c.cp_policy_id = p.policy_id )
+    </insert>
+
+    <!-- 만료 처리: 미사용(0) 중 유효기간/정책 종료 지난 건 삭제해버림 -->
+    <delete id="deleteExpiredUnused">
+        DELETE c
+        FROM coupon c
+        LEFT JOIN coupon_policy p ON p.policy_id = c.cp_policy_id
+        WHERE c.cp_status = 0
+        AND ((c.cp_expire_date IS NOT NULL AND NOW() &gt; c.cp_expire_date)
+        OR
+        (p.p_end_date IS NOT NULL AND NOW() &gt; p.p_end_date))
+    </delete>
+
+    <!--  쿠폰 정책에서 쿠폰을 삭제했을때 사용자에게 뿌려진 쿠폰도 삭제 되게함 배열로 처리-->
+    <delete id="deleteByPolicyIds" parameterType="int[]">
+        DELETE FROM coupon
+        WHERE cp_policy_id IN
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 정책 변경했을때 그 값들이 반영되어야함
+    해당 정책으로 발급된 미사용 쿠폰 만료일도 처리할거임 -->
+    <update id="syncCouponsWithPolicy" parameterType="int">
+        UPDATE coupon c
+        JOIN coupon_policy p ON p.policy_id = c.cp_policy_id
+        SET c.cp_expire_date = CASE
+        WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NOT NULL
+        THEN LEAST(DATE_ADD(c.cp_issued_date, INTERVAL p.p_valid_days DAY), p.p_end_date)
+        WHEN p.p_valid_days IS NOT NULL AND p.p_end_date IS NULL
+        THEN DATE_ADD(c.cp_issued_date, INTERVAL p.p_valid_days DAY)
+        WHEN p.p_valid_days IS NULL AND p.p_end_date IS NOT NULL
+        THEN p.p_end_date
+        ELSE NULL
+        END
+        WHERE c.cp_policy_id = #{policyId}
+        AND c.cp_status = 0
+    </update>
+
+    <!-- 만약 정책이 변경되었으면 변경된 정책으로 동기화 하고 변경된 정책을 기준으로 미사용된 쿠폰들을 정리함 -->
+    <delete id="deleteNowExpiredForPolicy" parameterType="int">
+        DELETE c
+        FROM coupon c
+        JOIN coupon_policy p ON p.policy_id = c.cp_policy_id
+        WHERE c.cp_policy_id = #{policyId}
+        AND c.cp_status = 0
+        AND
+        ((c.cp_expire_date IS NOT NULL AND NOW() &gt; c.cp_expire_date)
+        OR
+        (p.p_end_date IS NOT NULL AND NOW() &gt; p.p_end_date) )
+    </delete>
+
+    <!-- 내 쿠폰 보기 -->
+    <select id="my_coupon" parameterType="map" resultType="mybatis.vo.MyCouponVO">
+        select *
+        from coupon c
+        join coupon_policy p on p.policy_id = c.cp_policy_id
+        where cp_mb_idx = #{mb_idx}
+        and c.cp_status=0
+    </select>
+
+    <!--  쿠폰(1개) 할인 정보 불러오기  -->
+    <select id="coupon_info" parameterType="String" resultType="mybatis.vo.MyCouponVO">
+        select *
+        from coupon c
+        join coupon_policy p on p.policy_id = c.cp_policy_id
+        where cp_idx = #{or_cp_idx}
+        and c.cp_status=0
+    </select>
+
+    <select id="myCouponList" parameterType="String" resultType="mybatis.vo.MyCouponVO">
+        select *
+        from coupon c
+        join coupon_policy p on p.policy_id = c.cp_policy_id
+        where cp_mb_idx = #{mb_idx}
+        and c.cp_status=0
+    </select>
+
+    <!-- 사용 처리: 소유자와 상태 검증 후 업데이트 -->
+    <update id="markUsed" parameterType="map">
+        UPDATE coupon
+        SET cp_status = 1,
+        cp_used_date = NOW()
+        WHERE cp_idx   = #{cp_idx}
+        AND cp_mb_idx = #{mb_idx}
+        AND cp_status = 0
+    </update>
+
+    <!--
+    보유쿠폰 인스턴스(mc_idx) 사용 처리
+    - cp_mb_idx(소유자) 검증
+    - cp_status=0(미사용)인 경우만 1(사용됨)으로 변경
+    - 사용 주문번호(cp_or_id 등 컬럼이 있다면)도 기록
+    테이블/컬럼명은 실제 스키마에 맞춰 수정하세요.
+  -->
+    <update id="markUsedByMemberCoupon" parameterType="map">
+        UPDATE member_coupon
+        SET cp_status = 1,
+        cp_used_at = NOW(),
+        cp_or_id = #{order_id}
+        WHERE mc_idx = #{mc_idx}
+        AND cp_mb_idx = #{mb_idx}
+        AND cp_status = 0
+    </update>
+
+</mapper>

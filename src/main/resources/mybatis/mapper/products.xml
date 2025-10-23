@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="products">
+    <select id="searchProducts" resultType="mybatis.vo.ProductsVO" parameterType="map">
+        SELECT p.* FROM products p
+        JOIN category c ON p.pd_ct_lower = c.ct_lower
+        WHERE p.pd_brand_name = #{bname}
+        <if test="parentCategory != null and parentCategory != ''">
+            AND c.ct_upper = #{parentCategory}
+        </if>
+        <if test="subCategory != null and subCategory != ''">
+            AND p.pd_ct_lower = #{subCategory}
+        </if>
+        <if test="searchName != null and searchName != ''">
+            AND p.pd_name LIKE CONCAT('%', #{searchName}, '%')
+        </if>
+        ORDER BY p.pd_date DESC
+        LIMIT #{numPerPage} OFFSET #{begin}
+    </select>
+    <select id="searchTotalCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM products p
+        JOIN category c ON p.pd_ct_lower = c.ct_lower
+        WHERE p.pd_brand_name = #{bname}
+        <if test="parentCategory != null and parentCategory != ''">
+            AND c.ct_upper = #{parentCategory}
+        </if>
+        <if test="subCategory != null and subCategory != ''">
+            AND p.pd_ct_lower = #{subCategory}
+        </if>
+        <if test="searchName != null and searchName != ''">
+            AND p.pd_name LIKE CONCAT('%', #{searchName}, '%')
+        </if>
+    </select>
+    <insert id="add" parameterType="Map" useGeneratedKeys="true" keyProperty="pd_idx">
+        insert into products (pd_name,pd_price,pd_ct_lower,pd_img_url,pd_text,pd_brand_name,pd_date)
+        value(#{pd_name},#{pd_price},#{pd_ct_lower},#{pd_img_url},#{pd_text},#{pd_brand_name},now())
+    </insert>
+
+    <select id="getItem" resultType="mybatis.vo.ProductsVO" parameterType="String">
+        select * from products where pd_idx = #{pd_idx}
+    </select>
+
+    <select id="ct_list" resultType="mybatis.vo.ProductsVO" parameterType="map">
+        SELECT * FROM (
+            SELECT @rownum:=@rownum+1 as rnum, 
+                   p.pd_idx, p.pd_name, p.pd_price, p.pd_ct_lower, p.pd_img_url, p.pd_snapshot, p.pd_text, p.pd_brand_name, p.pd_date,
+                   (SELECT COUNT(*) FROM wishlist w WHERE w.wi_pd_idx = p.pd_idx) as pd_zzim
+            FROM products p, (SELECT @rownum:=0) r
+            WHERE pd_ct_lower = #{pd_ct_lower}
+            ORDER BY pd_date DESC
+        ) list
+        WHERE rnum BETWEEN #{begin} AND #{end}
+    </select>
+    <select id="ct_list_upper" resultType="mybatis.vo.ProductsVO" parameterType="map">
+        SELECT *
+        FROM (
+        SELECT
+        ROW_NUMBER() OVER (ORDER BY p.pd_date DESC) AS rnum,
+        p.*
+        FROM
+        products p
+        JOIN
+        category c ON p.pd_ct_lower = c.ct_lower
+        WHERE
+        c.ct_upper = #{pd_ct_upper}
+        ) list
+        WHERE rnum BETWEEN #{begin} AND #{end}
+    </select>
+    <select id="brand" resultType="mybatis.vo.ProductsVO" parameterType="String">
+        SELECT DISTINCT pd_brand_name FROM products
+        WHERE pd_ct_lower = #{pd_ct_Lower}
+    </select>
+    <select id="brand_upper" resultType="mybatis.vo.ProductsVO" parameterType="String">
+        SELECT DISTINCT pd_brand_name FROM products p
+        JOIN category c ON c.ct_lower = p.pd_ct_lower
+        WHERE ct_upper = #{pd_ct_upper}
+    </select>
+
+    <select id="b_get" resultType="mybatis.vo.ProductsVO" parameterType="Map">
+        SELECT * FROM (
+            SELECT @rownum:=@rownum+1 as rnum, 
+                   p.pd_idx, p.pd_name, p.pd_price, p.pd_ct_lower, p.pd_img_url, p.pd_snapshot, p.pd_text, p.pd_brand_name, p.pd_date,
+                   (SELECT COUNT(*) FROM wishlist w WHERE w.wi_pd_idx = p.pd_idx) as pd_zzim
+            FROM products p, (SELECT @rownum:=0) r
+            WHERE pd_ct_lower = #{pd_ct_lower} AND pd_brand_name = #{pd_brand_name}
+            ORDER BY pd_date DESC
+        ) list
+        WHERE rnum BETWEEN #{begin} AND #{end}
+    </select>
+    <select id="b_get_upper" resultType="mybatis.vo.ProductsVO" parameterType="Map">
+        SELECT *
+        FROM (
+        SELECT
+        ROW_NUMBER() OVER (ORDER BY p.pd_date DESC) AS rnum,
+        p.*
+        FROM
+        products p
+        JOIN
+        category c ON p.pd_ct_lower = c.ct_lower
+        WHERE
+        c.ct_upper = #{ct_upper}
+        AND p.pd_brand_name = #{pd_brand_name}
+        ORDER BY p.pd_date DESC
+        ) list
+        WHERE rnum BETWEEN #{begin} AND #{end}
+    </select>
+    <update id="update" parameterType="Map">
+        UPDATE products
+        <set>
+            pd_name = #{pd_name},
+            pd_price = #{pd_price},
+            pd_text = #{pd_text},
+            pd_ct_lower = #{pd_ct_lower},
+            <if test="pd_img_url != null">
+                pd_img_url = #{pd_img_url},
+            </if>
+        </set>
+        WHERE pd_idx = #{pd_idx}
+    </update>
+    
+    <select id="getOrderProducts" parameterType="String" resultType="mybatis.vo.OrdersItemVO">
+        SELECT * FROM orders_item
+        WHERE oi_pd_idx IN (SELECT pd_idx FROM products WHERE pd_brand_name = #{bname})
+    </select>
+
+    <select id="totalCount" resultType="int" parameterType="String">
+        SELECT COUNT(*) FROM products
+        WHERE pd_ct_lower = #{pd_ct_lower}
+    </select>
+    <select id="totalCount_upper" resultType="int" parameterType="String">
+        SELECT COUNT(*) FROM products p
+        JOIN category c ON p.pd_ct_lower = c.ct_lower
+        WHERE c.ct_upper = #{pd_ct_upper}
+    </select>
+
+    <select id="brandtotalCount" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM products
+        WHERE pd_ct_lower = #{pd_ct_lower} AND pd_brand_name = #{pd_brand_name}
+    </select>
+    <select id="brandtotalCount_upper" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM products p
+        JOIN category c ON c.ct_lower = p.pd_ct_lower
+        WHERE c.ct_upper = #{ct_upper} AND pd_brand_name = #{pd_brand_name}
+    </select>
+
+
+    <select id="getAllpd" resultType="mybatis.vo.ProductsVO">
+        SELECT p.pd_idx, p.pd_name, p.pd_price, p.pd_ct_lower, p.pd_img_url, p.pd_snapshot, p.pd_text, p.pd_brand_name, p.pd_date,
+               (SELECT COUNT(*) FROM wishlist w WHERE w.wi_pd_idx = p.pd_idx) as pd_zzim
+        FROM products p
+        Order by p.pd_date desc
+    </select>
+    <select id="getUpperPd" resultType="mybatis.vo.ProductsVO" parameterType="String">
+        SELECT p.pd_idx, p.pd_name, p.pd_price, p.pd_ct_lower, p.pd_img_url, p.pd_snapshot, p.pd_text, p.pd_brand_name, p.pd_date,
+               (SELECT COUNT(*) FROM wishlist w WHERE w.wi_pd_idx = p.pd_idx) as pd_zzim
+        FROM products p
+        JOIN category c ON p.pd_ct_lower = c.ct_lower
+        where c.ct_upper = #{ct_upper}
+        Order by p.pd_date desc
+    </select>
+
+    <select id="getBestSellerProducts" resultType="mybatis.vo.ProductsVO">
+        SELECT
+        p.pd_idx, p.pd_name, p.pd_price, p.pd_ct_lower, p.pd_img_url, p.pd_text, p.pd_brand_name, p.pd_date
+        FROM
+        orders_item oi
+        JOIN
+        products p ON oi.oi_pd_idx = p.pd_idx
+        WHERE
+        oi.oi_status = 1
+        GROUP BY
+        p.pd_idx, p.pd_name, p.pd_price, p.pd_ct_lower, p.pd_img_url, p.pd_text, p.pd_brand_name, p.pd_date
+        ORDER BY
+        SUM(oi.oi_size) DESC
+    </select>
+    <select id="totalP" resultType="int">
+        SELECT
+        SUM(T1.oi_size * T2.pd_price) AS total_monthly_revenue
+        FROM
+        orders_item T1
+        JOIN
+        products T2 ON T1.oi_pd_idx = T2.pd_idx
+        JOIN
+        orders T3 ON T1.oi_or_idx = T3.or_idx
+        WHERE
+        T1.oi_status = 1 AND T3.or_date BETWEEN DATE_SUB(NOW(), INTERVAL 1 MONTH) AND NOW();
+    </select>
+
+    <select id="searchProductsByName" resultType="mybatis.vo.ProductsVO" parameterType="String">
+        select p.*
+        from products p
+        join stock st on p.pd_idx = st.pd_idx
+        where p.pd_name like CONCAT('%', #{param}, '%')
+        or p.pd_brand_name like CONCAT('%', #{param}, '%')
+        or p.pd_text like CONCAT('%', #{param}, '%')
+        or st.st_label like CONCAT('%', #{param}, '%')
+        or st.st_color like CONCAT('%', #{param}, '%')
+    </select>
+    <delete id="deleteProduct" parameterType="String">
+        DELETE
+        FROM products
+        WHERE pd_idx = ${pd_idx}
+    </delete>
+</mapper>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cart">
+
+    <!-- 재고, 상품, 장바구니 3중JOIN 쿼리 -->
+    <select id="getCartWithProduct" parameterType="String" resultType="mybatis.vo.MyCartVO">
+        SELECT
+            c.cr_idx,
+            p.pd_name,
+            c.cr_quantity,
+            c.cr_label,
+            c.cr_color,
+            p.pd_price,
+            p.pd_brand_name,
+            p.pd_idx,
+            (p.pd_price * c.cr_quantity) AS totalPrice,
+            s.st_stock,
+            p.pd_img_url
+        FROM cart c
+        JOIN products p
+            ON c.cr_pd_idx = p.pd_idx
+        JOIN stock s
+            ON p.pd_idx = s.pd_idx
+            AND s.st_label = c.cr_label
+            AND s.st_color = c.cr_color
+        WHERE c.cr_mb_idx = #{mb_idx}
+            AND s.st_stock > 0
+    </select>
+
+
+<!--  총 수량 총 금액 재계산용 쿼리 업데이트-->
+    <select id="getCartSummary" parameterType="string" resultType="map">
+        SELECT
+        SUM(c.cr_quantity) AS totalItems,
+        SUM(c.cr_quantity * p.pd_price) AS totalPrice
+        FROM cart c
+        JOIN products p ON c.cr_pd_idx = p.pd_idx
+        WHERE c.cr_mb_idx = #{mbIdx}
+    </select>
+
+<!--  장바구니 아이템 삭제 쿼리  -->
+    <delete id="deleteCartItem" parameterType="String">
+        DELETE FROM cart
+        WHERE cr_idx = #{cr_idx}
+    </delete>
+
+<!-- PortOne 주문 검증을 하기 위해 장바구니 목록의 정보를 가져오는 쿼리  -->
+    <select id="getCartItemsForCheckout" parameterType="String" resultType="java.util.Map">
+        SELECT
+            c.cr_pd_idx AS pd_idx,
+            c.cr_quantity AS quantity,
+            c.cr_label AS oi_label,
+            p.pd_name AS pd_name,
+            p.pd_price AS pd_price
+        FROM
+            cart c
+        JOIN
+            products p ON c.cr_pd_idx = p.pd_idx
+        WHERE
+            c.cr_mb_idx = #{cr_mb_idx}
+    </select>
+
+<!--  결제 전 장바구니의 정보 업데이트를 위한 매퍼  -->
+    <update id="updateQuantity" parameterType="java.util.Map">
+        UPDATE cart
+        SET cr_quantity = #{cr_quantity}
+        WHERE
+        cr_mb_idx = #{cr_mb_idx}
+        AND cr_pd_idx = #{cr_pd_idx}
+        AND cr_label = #{cr_label}
+        AND cr_color = #{cr_color}
+    </update>
+
+    <insert id="addCartItem" parameterType="java.util.Map">
+        INSERT INTO cart (cr_mb_idx, cr_pd_idx, cr_label, cr_quantity, cr_color)
+        VALUES (#{cr_mb_idx}, #{cr_pd_idx}, #{cr_label}, #{cr_quantity}, #{cr_color})
+        ON DUPLICATE KEY UPDATE
+        cr_quantity = cr_quantity + VALUES(cr_quantity)
+    </insert>
+
+    <delete id="deleteCartItem2" parameterType="java.util.Map">
+        DELETE FROM cart
+        WHERE
+        cr_mb_idx = #{cr_mb_idx}
+        AND cr_pd_idx = #{cr_pd_idx}
+        AND cr_label = #{cr_label}
+        AND cr_color = #{cr_color}
+        AND cr_idx = #{cr_idx}
+    </delete>
+
+    <delete id="deleteAllCartItems" parameterType="int">
+        DELETE FROM cart
+        WHERE cr_mb_idx = #{mb_idx}
+    </delete>
+
+    <update id="updateQuantityByCartIdx" parameterType="map">
+        UPDATE cart
+        SET cr_quantity = #{cr_quantity}
+        WHERE cr_mb_idx   = #{cr_mb_idx}
+        AND cr_idx      = #{cr_idx}
+    </update>
+
+    <!-- 행 삭제: cart_idx + 회원 -->
+    <delete id="deleteCartItemByCartIdx" parameterType="map">
+        DELETE FROM cart
+        WHERE cr_idx = #{cr_idx}
+        AND cr_mb_idx = #{cr_mb_idx}
+    </delete>
+</mapper>

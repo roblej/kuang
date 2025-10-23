@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="admin">
+    <select id="list" resultType="mybatis.vo.MembersVO" parameterType="String">
+
+    </select>
+    <select id="login" parameterType="mybatis.vo.AdminVO" resultType="mybatis.vo.AdminVO">
+        SELECT * FROM admin
+        WHERE ad_id = #{ad_id}
+        AND ad_pwd = #{ad_pwd}
+    </select>
+
+    <select id="PagedAdmin" parameterType="map" resultType="mybatis.vo.AdminVO">
+        SELECT
+        ad_idx, ad_id, ad_pwd, ad_rank, ad_name, ad_brand_name, ad_status
+        FROM admin
+        WHERE ad_status = 1
+        ORDER BY ad_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="countAllAdmin" resultType="int">
+        SELECT COUNT(*) FROM admin
+        WHERE ad_status = 1
+    </select>
+
+    <!--검색 결과 + 페이지 가져오기 위한 쿼리-->
+    <select id="searchPagedAdmin" parameterType="map" resultType="mybatis.vo.AdminVO">
+        SELECT
+        ad_idx, ad_id, ad_pwd, ad_rank, ad_name, ad_brand_name, ad_status
+        FROM admin
+        WHERE ad_status = 1
+        <choose>
+            <when test="type == 'ad_id'"> AND ad_id LIKE #{keyword} </when>
+            <when test="type == 'ad_rank'"> AND ad_rank LIKE #{keyword} </when>
+            <when test="type == 'ad_name'"> AND ad_name LIKE #{keyword} </when>
+            <when test="type == 'ad_brand_name'"> AND ad_brand_name LIKE #{keyword} </when>
+        </choose>
+        ORDER BY ad_idx DESC
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <!--검색 결과 총 값을 가져오기 위한 쿼리-->
+    <select id="countSearchedAdmin" parameterType="map" resultType="int">
+    SELECT COUNT(*) FROM admin
+    WHERE ad_status = 1
+    <choose>
+        <when test="type == 'ad_id'"> AND ad_id LIKE #{keyword} </when>
+        <when test="type == 'ad_rank'"> AND ad_rank LIKE #{keyword} </when>
+        <when test="type == 'ad_name'"> AND ad_name LIKE #{keyword} </when>
+        <when test="type == 'ad_brand_name'"> AND ad_brand_name LIKE #{keyword} </when>
+    </choose>
+    </select>
+
+    <insert id="insert" parameterType="map">
+        INSERT INTO admin
+        (ad_id, ad_pwd, ad_rank, ad_name, ad_brand_name, ad_status)
+        VALUES
+        (#{ad_id}, #{ad_pwd}, #{ad_rank}, #{ad_name}, #{ad_brand_name}, #{ad_status})
+    </insert>
+
+    <!--  멤버 수정을 위한 쿼리임 쇼핑 등급 & 상태만 수정 가능-->
+    <update id="updateAdRankAndStatus" parameterType="map">
+        UPDATE admin
+        SET
+        ad_rank = #{ad_rank},
+        ad_status = #{ad_status}
+        WHERE ad_idx = #{ad_idx}
+    </update>
+
+    <update id="deleteAdmin" parameterType="list">
+        UPDATE admin
+        SET ad_status = 0
+        WHERE ad_idx IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>
