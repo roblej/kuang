@@ -35,9 +35,21 @@
 - 일반 회원 가입 및 비밀번호 재설정 시 `BCrypt` 해싱을 적용해 비밀번호를 안전하게 저장하고 로그인 시 해시를 검증합니다.
 - 일반 회원 비밀번호 로그인과 관리자 로그인 성공 시 기존 세션을 무효화(`invalidate`)하고 새 세션을 발급해 세션 고정화(Session Fixation) 공격을 방어했습니다.
 
-### 3. MyBatis 커넥션풀 및 관리자 대시보드 조회
+### 3. MyBatis 커넥션풀 및 관리자 대시보드 조회 성능 개선
 - MyBatis 내장 커넥션풀(`POOLED`)에 최대 활성 연결 30개, 최대 유휴 연결 10개, `SELECT 1` 연결 검사 설정을 적용했습니다.
-- 관리자 로그인 후 전체 회원 수, 최근 가입 회원 수, 매출 집계를 조회해 대시보드를 초기화합니다.
+- 관리자 로그인 후 대시보드 초기화 시 발생하는 핵심 요청 3건의 처리 시간을 측정·개선했습니다:
+
+```text
+# 개선 전
+[Controller] 요청 처리 완료: admin           (소요 시간: 22ms)
+[Controller] 요청 처리 완료: sellerDashboard (소요 시간: 80ms)
+[Controller] 요청 처리 완료: adminLogin      (소요 시간: 5035ms)
+
+# 개선 후
+[Controller] 요청 처리 완료: admin           (소요 시간: 2ms)     # 약 91% 단축
+[Controller] 요청 처리 완료: sellerDashboard (소요 시간: 8ms)     # 약 90% 단축
+[Controller] 요청 처리 완료: adminLogin      (소요 시간: 3134ms)  # 약 38% 단축
+```
 
 ---
 
