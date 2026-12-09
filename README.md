@@ -77,7 +77,7 @@ kuang/
 ## 빌드 및 실행 방법
 
 1. MySQL 데이터베이스에 테이블을 생성합니다.
-2. `src/main/resources/mybatis-config.xml` 파일에 데이터베이스 연결 정보를 설정합니다.
+2. `src/main/resources/mybatis/config/conf.xml` 파일에 데이터베이스 연결 정보를 설정합니다.
 3. Maven으로 WAR 파일을 빌드합니다.
    ```bash
    mvn clean package
